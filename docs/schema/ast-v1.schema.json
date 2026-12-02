@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pevia.com/joern-ada/schema/ast-v1.schema.json",
+  "title": "ada-astgen AST file, schema version 1",
+  "description": "One <file>.json written by ada-astgen per Ada source file. See docs/schema/ast-v1.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "path", "encoding", "sha256", "lineCount", "nodeCount", "errorCount", "missingCount", "root"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "path": { "$ref": "#/$defs/relativePath" },
+    "encoding": { "enum": ["utf-8", "utf-8-bom", "latin-1"] },
+    "sha256": { "$ref": "#/$defs/sha256" },
+    "lineCount": { "type": "integer", "minimum": 0 },
+    "nodeCount": { "type": "integer", "minimum": 1 },
+    "errorCount": { "type": "integer", "minimum": 0 },
+    "missingCount": { "type": "integer", "minimum": 0 },
+    "root": { "$ref": "#/$defs/node" }
+  },
+  "$defs": {
+    "relativePath": {
+      "description": "Path relative to the input root, '/' separated, never absolute.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![/\\\\])(?![A-Za-z]:)[^\\\\]+$"
+    },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["line", "col", "byte"],
+      "properties": {
+        "line": { "description": "1-based line; lines are separated by LF.", "type": "integer", "minimum": 1 },
+        "col": { "description": "1-based column in UTF-16 code units.", "type": "integer", "minimum": 1 },
+        "byte": { "description": "0-based offset in the raw bytes of the source file.", "type": "integer", "minimum": 0 }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "named", "field", "start", "end", "children"],
+      "properties": {
+        "id": { "description": "<path>:<startByte>-<endByte>:<kind>, plus #<n> on the rare collision.", "type": "string", "minLength": 1 },
+        "kind": { "description": "tree-sitter node kind; ERROR for error nodes.", "type": "string", "minLength": 1 },
+        "named": { "type": "boolean" },
+        "field": { "description": "tree-sitter field name under the parent, or null.", "type": ["string", "null"] },
+        "start": { "$ref": "#/$defs/position" },
+        "end": { "$ref": "#/$defs/position" },
+        "text": { "description": "Source text; present on leaf nodes only.", "type": "string" },
+        "isError": { "description": "Present and true on ERROR and MISSING nodes only.", "const": true },
+        "isMissing": { "description": "Present and true on MISSING nodes only (zero-width, inserted by the parser).", "const": true },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/node" } }
+      },
+      "if": { "properties": { "children": { "minItems": 1 } } },
+      "then": { "not": { "required": ["text"] } },
+      "else": { "required": ["text"] }
+    }
+  }
+}

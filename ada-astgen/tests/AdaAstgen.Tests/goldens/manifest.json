@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "tool": {"name": "ada-astgen", "version": "0.1.0"},
+  "parser": {"treeSitter": "0.26.3", "treeSitterDotNet": "1.3.0", "grammar": "tree-sitter-ada", "grammarCommit": "b1d2035a83c43c0c66bf249ef8188ddfd12b9ca0", "grammarAbi": 14},
+  "files": [
+    {"path": "bank_accounts.adb", "ast": "bank_accounts.adb.json", "sha256": "4cd53eb2092d6c1e80cfdb51c2ecabe37c64782f862fe8822a67c92385d4d193", "lineCount": 34, "nodeCount": 353, "errorCount": 0, "missingCount": 0},
+    {"path": "bank_accounts.ads", "ast": "bank_accounts.ads.json", "sha256": "56c22670efc0f2c893ec38641dd4f2a7202bdede825b0438b88ede7ed22df308", "lineCount": 33, "nodeCount": 234, "errorCount": 0, "missingCount": 0},
+    {"path": "control_flow.adb", "ast": "control_flow.adb.json", "sha256": "6293f0e03c90781bb124065410845ec653be6f9cd22dc5f3babb8ca0b4b55140", "lineCount": 68, "nodeCount": 524, "errorCount": 0, "missingCount": 0},
+    {"path": "crlf_line_endings.adb", "ast": "crlf_line_endings.adb.json", "sha256": "c4b339dfcf50161b83e3313adb5d3c52e69323ce6d94363fad749c41cbb52f88", "lineCount": 15, "nodeCount": 71, "errorCount": 0, "missingCount": 0},
+    {"path": "generic_stacks.adb", "ast": "generic_stacks.adb.json", "sha256": "03b859190a0fdeccb0f761ab6edc675886b6ce83bdb26d255205c8c0219fcbb2", "lineCount": 33, "nodeCount": 312, "errorCount": 0, "missingCount": 0},
+    {"path": "generic_stacks.ads", "ast": "generic_stacks.ads.json", "sha256": "2e40b710440ff62d53a54cc8025c5867a77faff0f91febb52d647b2af14def5d", "lineCount": 30, "nodeCount": 208, "errorCount": 0, "missingCount": 0},
+    {"path": "hello.adb", "ast": "hello.adb.json", "sha256": "ffa0687290efc9b929d4a98a506d84b785413e5e7e07958899ebd9242693ab46", "lineCount": 26, "nodeCount": 247, "errorCount": 0, "missingCount": 0},
+    {"path": "math_functions.adb", "ast": "math_functions.adb.json", "sha256": "ef03a4f613732b485be4ac65a210e6438b4b0ee91a3928a6db58561408e6c4dc", "lineCount": 36, "nodeCount": 373, "errorCount": 0, "missingCount": 0},
+    {"path": "shapes.ads", "ast": "shapes.ads.json", "sha256": "e50a2360f5bd7e4fcae80dd35001c563968867c67228130c4c859b1a6028f535", "lineCount": 48, "nodeCount": 375, "errorCount": 0, "missingCount": 0},
+    {"path": "spark_counter.adb", "ast": "spark_counter.adb.json", "sha256": "f3ad693500c30aa7e1a226c6e9a267f63071df275d264e95a69f495685bd88dd", "lineCount": 46, "nodeCount": 361, "errorCount": 0, "missingCount": 0},
+    {"path": "spark_counter.ads", "ast": "spark_counter.ads.json", "sha256": "8853d983e7c65006bfaa488f4a23d52a5a7f995956aabc378a195ce4feba6438", "lineCount": 42, "nodeCount": 408, "errorCount": 0, "missingCount": 0},
+    {"path": "unicode_identifiers.adb", "ast": "unicode_identifiers.adb.json", "sha256": "32c38edabf46a6eeb5339107a4794a4203d0a7e54a85a67b993b636c4ab25a6c", "lineCount": 14, "nodeCount": 124, "errorCount": 0, "missingCount": 0}
+  ],
+  "totals": {"files": 12, "filesWithErrors": 0, "errorCount": 0, "missingCount": 0}
+}

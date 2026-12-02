@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "path": "crlf_line_endings.adb",
+  "encoding": "utf-8",
+  "sha256": "c4b339dfcf50161b83e3313adb5d3c52e69323ce6d94363fad749c41cbb52f88",
+  "lineCount": 15,
+  "nodeCount": 71,
+  "errorCount": 0,
+  "missingCount": 0,
+  "root":
+  {"id":"crlf_line_endings.adb:0-472:compilation","kind":"compilation","named":true,"field":null,"start":{"line":1,"col":1,"byte":0},"end":{"line":16,"col":1,"byte":472},"children":[
+    {"id":"crlf_line_endings.adb:0-100:comment","kind":"comment","named":true,"field":null,"start":{"line":1,"col":1,"byte":0},"end":{"line":1,"col":101,"byte":100},"text":"--  Windows (CRLF) line endings. .gitattributes marks this file -text so the bytes survive checkout\r","children":[]},
+    {"id":"crlf_line_endings.adb:101-185:comment","kind":"comment","named":true,"field":null,"start":{"line":2,"col":1,"byte":101},"end":{"line":2,"col":85,"byte":185},"text":"--  on every OS; ada-astgen must keep LF-based line numbers and exact byte offsets.\r","children":[]},
+    {"id":"crlf_line_endings.adb:186-470:compilation_unit","kind":"compilation_unit","named":true,"field":null,"start":{"line":3,"col":1,"byte":186},"end":{"line":15,"col":23,"byte":470},"children":[
+      {"id":"crlf_line_endings.adb:186-470:package_body","kind":"package_body","named":true,"field":null,"start":{"line":3,"col":1,"byte":186},"end":{"line":15,"col":23,"byte":470},"children":[
+        {"id":"crlf_line_endings.adb:186-193:package","kind":"package","named":false,"field":null,"start":{"line":3,"col":1,"byte":186},"end":{"line":3,"col":8,"byte":193},"text":"package","children":[]},
+        {"id":"crlf_line_endings.adb:194-198:body","kind":"body","named":false,"field":null,"start":{"line":3,"col":9,"byte":194},"end":{"line":3,"col":13,"byte":198},"text":"body","children":[]},
+        {"id":"crlf_line_endings.adb:199-216:identifier","kind":"identifier","named":true,"field":"name","start":{"line":3,"col":14,"byte":199},"end":{"line":3,"col":31,"byte":216},"text":"Crlf_Line_Endings","children":[]},
+        {"id":"crlf_line_endings.adb:217-219:is","kind":"is","named":false,"field":null,"start":{"line":3,"col":32,"byte":217},"end":{"line":3,"col":34,"byte":219},"text":"is","children":[]},
+        {"id":"crlf_line_endings.adb:226-444:non_empty_declarative_part","kind":"non_empty_declarative_part","named":true,"field":null,"start":{"line":5,"col":4,"byte":226},"end":{"line":13,"col":14,"byte":444},"children":[
+          {"id":"crlf_line_endings.adb:226-353:subprogram_body","kind":"subprogram_body","named":true,"field":null,"start":{"line":5,"col":4,"byte":226},"end":{"line":8,"col":14,"byte":353},"children":[
+            {"id":"crlf_line_endings.adb:226-269:function_specification","kind":"function_specification","named":true,"field":null,"start":{"line":5,"col":4,"byte":226},"end":{"line":5,"col":47,"byte":269},"children":[
+              {"id":"crlf_line_endings.adb:226-234:function","kind":"function","named":false,"field":null,"start":{"line":5,"col":4,"byte":226},"end":{"line":5,"col":12,"byte":234},"text":"function","children":[]},
+              {"id":"crlf_line_endings.adb:235-240:identifier","kind":"identifier","named":true,"field":"name","start":{"line":5,"col":13,"byte":235},"end":{"line":5,"col":18,"byte":240},"text":"Twice","children":[]},
+              {"id":"crlf_line_endings.adb:241-254:formal_part","kind":"formal_part","named":true,"field":null,"start":{"line":5,"col":19,"byte":241},"end":{"line":5,"col":32,"byte":254},"children":[
+                {"id":"crlf_line_endings.adb:241-242:(","kind":"(","named":false,"field":null,"start":{"line":5,"col":19,"byte":241},"end":{"line":5,"col":20,"byte":242},"text":"(","children":[]},
+                {"id":"crlf_line_endings.adb:242-253:parameter_specification","kind":"parameter_specification","named":true,"field":null,"start":{"line":5,"col":20,"byte":242},"end":{"line":5,"col":31,"byte":253},"children":[
+                  {"id":"crlf_line_endings.adb:242-243:identifier","kind":"identifier","named":true,"field":null,"start":{"line":5,"col":20,"byte":242},"end":{"line":5,"col":21,"byte":243},"text":"X","children":[]},
+                  {"id":"crlf_line_endings.adb:244-245::","kind":":","named":false,"field":null,"start":{"line":5,"col":22,"byte":244},"end":{"line":5,"col":23,"byte":245},"text":":","children":[]},
+                  {"id":"crlf_line_endings.adb:246-253:identifier","kind":"identifier","named":true,"field":"subtype_mark","start":{"line":5,"col":24,"byte":246},"end":{"line":5,"col":31,"byte":253},"text":"Integer","children":[]}
+                ]},
+                {"id":"crlf_line_endings.adb:253-254:)","kind":")","named":false,"field":null,"start":{"line":5,"col":31,"byte":253},"end":{"line":5,"col":32,"byte":254},"text":")","children":[]}
+              ]},
+              {"id":"crlf_line_endings.adb:255-269:result_profile","kind":"result_profile","named":true,"field":null,"start":{"line":5,"col":33,"byte":255},"end":{"line":5,"col":47,"byte":269},"children":[
+                {"id":"crlf_line_endings.adb:255-261:return","kind":"return","named":false,"field":null,"start":{"line":5,"col":33,"byte":255},"end":{"line":5,"col":39,"byte":261},"text":"return","children":[]},
+                {"id":"crlf_line_endings.adb:262-269:identifier","kind":"identifier","named":true,"field":"subtype_mark","start":{"line":5,"col":40,"byte":262},"end":{"line":5,"col":47,"byte":269},"text":"Integer","children":[]}
+              ]}
+            ]},
+            {"id":"crlf_line_endings.adb:270-272:is","kind":"is","named":false,"field":null,"start":{"line":5,"col":48,"byte":270},"end":{"line":5,"col":50,"byte":272},"text":"is","children":[]},
+            {"id":"crlf_line_endings.adb:277-282:begin","kind":"begin","named":false,"field":null,"start":{"line":6,"col":4,"byte":277},"end":{"line":6,"col":9,"byte":282},"text":"begin","children":[]},
+            {"id":"crlf_line_endings.adb:290-303:handled_sequence_of_statements","kind":"handled_sequence_of_statements","named":true,"field":null,"start":{"line":7,"col":7,"byte":290},"end":{"line":7,"col":20,"byte":303},"children":[
+              {"id":"crlf_line_endings.adb:290-303:sequence_of_statements","kind":"sequence_of_statements","named":true,"field":null,"start":{"line":7,"col":7,"byte":290},"end":{"line":7,"col":20,"byte":303},"children":[
+                {"id":"crlf_line_endings.adb:290-303:simple_return_statement","kind":"simple_return_statement","named":true,"field":null,"start":{"line":7,"col":7,"byte":290},"end":{"line":7,"col":20,"byte":303},"children":[
+                  {"id":"crlf_line_endings.adb:290-296:return","kind":"return","named":false,"field":null,"start":{"line":7,"col":7,"byte":290},"end":{"line":7,"col":13,"byte":296},"text":"return","children":[]},
+                  {"id":"crlf_line_endings.adb:297-302:expression","kind":"expression","named":true,"field":null,"start":{"line":7,"col":14,"byte":297},"end":{"line":7,"col":19,"byte":302},"children":[
+                    {"id":"crlf_line_endings.adb:297-302:term","kind":"term","named":true,"field":null,"start":{"line":7,"col":14,"byte":297},"end":{"line":7,"col":19,"byte":302},"children":[
+                      {"id":"crlf_line_endings.adb:297-298:identifier","kind":"identifier","named":true,"field":"name","start":{"line":7,"col":14,"byte":297},"end":{"line":7,"col":15,"byte":298},"text":"X","children":[]},
+                      {"id":"crlf_line_endings.adb:299-300:multiplying_operator","kind":"multiplying_operator","named":true,"field":null,"start":{"line":7,"col":16,"byte":299},"end":{"line":7,"col":17,"byte":300},"children":[
+                        {"id":"crlf_line_endings.adb:299-300:*","kind":"*","named":false,"field":null,"start":{"line":7,"col":16,"byte":299},"end":{"line":7,"col":17,"byte":300},"text":"*","children":[]}
+                      ]},
+                      {"id":"crlf_line_endings.adb:301-302:numeric_literal","kind":"numeric_literal","named":true,"field":null,"start":{"line":7,"col":18,"byte":301},"end":{"line":7,"col":19,"byte":302},"text":"2","children":[]}
+                    ]}
+                  ]},
+                  {"id":"crlf_line_endings.adb:302-303:;","kind":";","named":false,"field":null,"start":{"line":7,"col":19,"byte":302},"end":{"line":7,"col":20,"byte":303},"text":";","children":[]}
+                ]}
+              ]}
+            ]},
+            {"id":"crlf_line_endings.adb:305-339:comment","kind":"comment","named":true,"field":null,"start":{"line":7,"col":22,"byte":305},"end":{"line":7,"col":56,"byte":339},"text":"--  trailing comment before CR LF\r","children":[]},
+            {"id":"crlf_line_endings.adb:343-346:end","kind":"end","named":false,"field":null,"start":{"line":8,"col":4,"byte":343},"end":{"line":8,"col":7,"byte":346},"text":"end","children":[]},
+            {"id":"crlf_line_endings.adb:347-352:identifier","kind":"identifier","named":true,"field":"endname","start":{"line":8,"col":8,"byte":347},"end":{"line":8,"col":13,"byte":352},"text":"Twice","children":[]},
+            {"id":"crlf_line_endings.adb:352-353:;","kind":";","named":false,"field":null,"start":{"line":8,"col":13,"byte":352},"end":{"line":8,"col":14,"byte":353},"text":";","children":[]}
+          ]},
+          {"id":"crlf_line_endings.adb:360-444:subprogram_body","kind":"subprogram_body","named":true,"field":null,"start":{"line":10,"col":4,"byte":360},"end":{"line":13,"col":14,"byte":444},"children":[
+            {"id":"crlf_line_endings.adb:360-397:procedure_specification","kind":"procedure_specification","named":true,"field":null,"start":{"line":10,"col":4,"byte":360},"end":{"line":10,"col":41,"byte":397},"children":[
+              {"id":"crlf_line_endings.adb:360-369:procedure","kind":"procedure","named":false,"field":null,"start":{"line":10,"col":4,"byte":360},"end":{"line":10,"col":13,"byte":369},"text":"procedure","children":[]},
+              {"id":"crlf_line_endings.adb:370-375:identifier","kind":"identifier","named":true,"field":"name","start":{"line":10,"col":14,"byte":370},"end":{"line":10,"col":19,"byte":375},"text":"Reset","children":[]},
+              {"id":"crlf_line_endings.adb:376-397:formal_part","kind":"formal_part","named":true,"field":null,"start":{"line":10,"col":20,"byte":376},"end":{"line":10,"col":41,"byte":397},"children":[
+                {"id":"crlf_line_endings.adb:376-377:(","kind":"(","named":false,"field":null,"start":{"line":10,"col":20,"byte":376},"end":{"line":10,"col":21,"byte":377},"text":"(","children":[]},
+                {"id":"crlf_line_endings.adb:377-396:parameter_specification","kind":"parameter_specification","named":true,"field":null,"start":{"line":10,"col":21,"byte":377},"end":{"line":10,"col":40,"byte":396},"children":[
+                  {"id":"crlf_line_endings.adb:377-382:identifier","kind":"identifier","named":true,"field":null,"start":{"line":10,"col":21,"byte":377},"end":{"line":10,"col":26,"byte":382},"text":"Value","children":[]},
+                  {"id":"crlf_line_endings.adb:383-384::","kind":":","named":false,"field":null,"start":{"line":10,"col":27,"byte":383},"end":{"line":10,"col":28,"byte":384},"text":":","children":[]},
+                  {"id":"crlf_line_endings.adb:385-388:non_empty_mode","kind":"non_empty_mode","named":true,"field":null,"start":{"line":10,"col":29,"byte":385},"end":{"line":10,"col":32,"byte":388},"children":[
+                    {"id":"crlf_line_endings.adb:385-388:out","kind":"out","named":false,"field":null,"start":{"line":10,"col":29,"byte":385},"end":{"line":10,"col":32,"byte":388},"text":"out","children":[]}
+                  ]},
+                  {"id":"crlf_line_endings.adb:389-396:identifier","kind":"identifier","named":true,"field":"subtype_mark","start":{"line":10,"col":33,"byte":389},"end":{"line":10,"col":40,"byte":396},"text":"Integer","children":[]}
+                ]},
+                {"id":"crlf_line_endings.adb:396-397:)","kind":")","named":false,"field":null,"start":{"line":10,"col":40,"byte":396},"end":{"line":10,"col":41,"byte":397},"text":")","children":[]}
+              ]}
+            ]},
+            {"id":"crlf_line_endings.adb:398-400:is","kind":"is","named":false,"field":null,"start":{"line":10,"col":42,"byte":398},"end":{"line":10,"col":44,"byte":400},"text":"is","children":[]},
+            {"id":"crlf_line_endings.adb:405-410:begin","kind":"begin","named":false,"field":null,"start":{"line":11,"col":4,"byte":405},"end":{"line":11,"col":9,"byte":410},"text":"begin","children":[]},
+            {"id":"crlf_line_endings.adb:418-429:handled_sequence_of_statements","kind":"handled_sequence_of_statements","named":true,"field":null,"start":{"line":12,"col":7,"byte":418},"end":{"line":12,"col":18,"byte":429},"children":[
+              {"id":"crlf_line_endings.adb:418-429:sequence_of_statements","kind":"sequence_of_statements","named":true,"field":null,"start":{"line":12,"col":7,"byte":418},"end":{"line":12,"col":18,"byte":429},"children":[
+                {"id":"crlf_line_endings.adb:418-429:assignment_statement","kind":"assignment_statement","named":true,"field":null,"start":{"line":12,"col":7,"byte":418},"end":{"line":12,"col":18,"byte":429},"children":[
+                  {"id":"crlf_line_endings.adb:418-423:identifier","kind":"identifier","named":true,"field":"variable_name","start":{"line":12,"col":7,"byte":418},"end":{"line":12,"col":12,"byte":423},"text":"Value","children":[]},
+                  {"id":"crlf_line_endings.adb:424-426::=","kind":":=","named":false,"field":null,"start":{"line":12,"col":13,"byte":424},"end":{"line":12,"col":15,"byte":426},"text":":=","children":[]},
+                  {"id":"crlf_line_endings.adb:427-428:expression","kind":"expression","named":true,"field":null,"start":{"line":12,"col":16,"byte":427},"end":{"line":12,"col":17,"byte":428},"children":[
+                    {"id":"crlf_line_endings.adb:427-428:term","kind":"term","named":true,"field":null,"start":{"line":12,"col":16,"byte":427},"end":{"line":12,"col":17,"byte":428},"children":[
+                      {"id":"crlf_line_endings.adb:427-428:numeric_literal","kind":"numeric_literal","named":true,"field":null,"start":{"line":12,"col":16,"byte":427},"end":{"line":12,"col":17,"byte":428},"text":"0","children":[]}
+                    ]}
+                  ]},
+                  {"id":"crlf_line_endings.adb:428-429:;","kind":";","named":false,"field":null,"start":{"line":12,"col":17,"byte":428},"end":{"line":12,"col":18,"byte":429},"text":";","children":[]}
+                ]}
+              ]}
+            ]},
+            {"id":"crlf_line_endings.adb:434-437:end","kind":"end","named":false,"field":null,"start":{"line":13,"col":4,"byte":434},"end":{"line":13,"col":7,"byte":437},"text":"end","children":[]},
+            {"id":"crlf_line_endings.adb:438-443:identifier","kind":"identifier","named":true,"field":"endname","start":{"line":13,"col":8,"byte":438},"end":{"line":13,"col":13,"byte":443},"text":"Reset","children":[]},
+            {"id":"crlf_line_endings.adb:443-444:;","kind":";","named":false,"field":null,"start":{"line":13,"col":13,"byte":443},"end":{"line":13,"col":14,"byte":444},"text":";","children":[]}
+          ]}
+        ]},
+        {"id":"crlf_line_endings.adb:448-451:end","kind":"end","named":false,"field":null,"start":{"line":15,"col":1,"byte":448},"end":{"line":15,"col":4,"byte":451},"text":"end","children":[]},
+        {"id":"crlf_line_endings.adb:452-469:identifier","kind":"identifier","named":true,"field":"endname","start":{"line":15,"col":5,"byte":452},"end":{"line":15,"col":22,"byte":469},"text":"Crlf_Line_Endings","children":[]},
+        {"id":"crlf_line_endings.adb:469-470:;","kind":";","named":false,"field":null,"start":{"line":15,"col":22,"byte":469},"end":{"line":15,"col":23,"byte":470},"text":";","children":[]}
+      ]}
+    ]}
+  ]}
+}

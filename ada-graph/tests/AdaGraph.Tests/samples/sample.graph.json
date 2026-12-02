@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "tool": { "name": "ada-graph", "version": "0.1.0" },
+  "input": { "astgenVersion": "0.1.0", "grammarCommit": "b1d2035a83c43c0c66bf249ef8188ddfd12b9ca0", "files": 2 },
+  "nodes": [
+    { "id": "file:door.adb", "label": "File", "props": { "path": "door.adb", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "lineCount": 40 } },
+    { "id": "file:door.ads", "label": "File", "props": { "path": "door.ads", "sha256": "1111111111111111111111111111111111111111111111111111111111111111", "lineCount": 20 } },
+    { "id": "param:Door.Open(Door_T)#D", "label": "Parameter", "props": { "name": "D", "mode": "in out", "type": "Door_T", "index": 1 } },
+    { "id": "pkg:Door", "label": "Package", "props": { "qname": "Door", "file": "door.ads", "line": 1, "bodyFile": "door.adb", "bodyLine": 1, "sparkMode": "On" } },
+    { "id": "sub:Door.Open(Door_T)", "label": "Subprogram", "props": {
+        "qname": "Door.Open", "name": "Open", "kind": "procedure", "file": "door.adb", "line": 12, "endLine": 20,
+        "specFile": "door.ads", "specLine": 8, "global": "(In_Out => State)", "depends": "(State => (State, D), D => D)",
+        "traceUnit": "C.Door.Open", "traceTo": ["FD.Door.Open"] } },
+    { "id": "sub:Latch.Lock()", "label": "Subprogram", "props": { "qname": "Latch.Lock", "name": "Lock", "kind": "procedure", "file": "latch.adb", "line": 5, "isExternal": true } },
+    { "id": "var:Door.State", "label": "Variable", "props": { "qname": "Door.State", "kind": "abstract_state", "file": "door.ads", "line": 2 } }
+  ],
+  "edges": [
+    { "type": "CONTAINS", "from": "file:door.ads", "to": "pkg:Door", "props": {} },
+    { "type": "CONTAINS", "from": "pkg:Door", "to": "sub:Door.Open(Door_T)", "props": {} },
+    { "type": "CONTAINS", "from": "pkg:Door", "to": "var:Door.State", "props": {} },
+    { "type": "CALLS", "from": "sub:Door.Open(Door_T)", "to": "sub:Latch.Lock()", "props": { "sites": ["door.adb:15:7", "door.adb:18:7"] } },
+    { "type": "CONTAINS", "from": "sub:Door.Open(Door_T)", "to": "param:Door.Open(Door_T)#D", "props": {} },
+    { "type": "READS", "from": "sub:Door.Open(Door_T)", "to": "var:Door.State", "props": { "source": "global" } },
+    { "type": "WRITES", "from": "sub:Door.Open(Door_T)", "to": "var:Door.State", "props": { "source": "global" } },
+    { "type": "FLOWS_TO", "from": "var:Door.State", "to": "var:Door.State", "props": { "via": ["sub:Door.Open(Door_T)"] } }
+  ],
+  "diagnostics": {
+    "unresolvedCalls": [ { "site": "door.adb:16:7", "name": "Ada.Text_IO.Put_Line", "reason": "unit not in input" } ],
+    "ambiguousCalls": [ { "site": "door.adb:17:7", "name": "Log", "candidates": ["sub:Audit.Log(Event)", "sub:Audit.Log(String)"] } ],
+    "unresolvedNames": [],
+    "parseErrors": []
+  }
+}

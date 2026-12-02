@@ -1,0 +1,12 @@
+<Project>
+  <!-- Central, exact package versions. Keep in sync with docs/TOOLCHAIN.md. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="JsonSchema.Net" Version="[9.6.0]" />
+    <PackageVersion Include="TreeSitter.DotNet" Version="[1.3.0]" />
+    <PackageVersion Include="xunit.v3" Version="[4.0.3]" />
+  </ItemGroup>
+</Project>

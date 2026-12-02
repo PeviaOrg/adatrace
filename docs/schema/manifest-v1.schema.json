@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pevia.com/joern-ada/schema/manifest-v1.schema.json",
+  "title": "ada-astgen manifest, schema version 1",
+  "description": "manifest.json written by ada-astgen next to the AST files. See docs/schema/ast-v1.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "tool", "parser", "files", "totals"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "ada-astgen" },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "parser": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["treeSitter", "treeSitterDotNet", "grammar", "grammarCommit", "grammarAbi"],
+      "properties": {
+        "treeSitter": { "type": "string", "minLength": 1 },
+        "treeSitterDotNet": { "type": "string", "minLength": 1 },
+        "grammar": { "const": "tree-sitter-ada" },
+        "grammarCommit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "grammarAbi": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "files": {
+      "description": "Sorted by path (ordinal).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "ast", "sha256", "lineCount", "nodeCount", "errorCount", "missingCount"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "ast": { "description": "AST file relative to the manifest: <path>.json.", "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "lineCount": { "type": "integer", "minimum": 0 },
+          "nodeCount": { "type": "integer", "minimum": 1 },
+          "errorCount": { "type": "integer", "minimum": 0 },
+          "missingCount": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["files", "filesWithErrors", "errorCount", "missingCount"],
+      "properties": {
+        "files": { "type": "integer", "minimum": 0 },
+        "filesWithErrors": { "type": "integer", "minimum": 0 },
+        "errorCount": { "type": "integer", "minimum": 0 },
+        "missingCount": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

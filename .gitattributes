@@ -1,0 +1,16 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Vendored, generated grammar: never diff or merge by hand.
+ada-astgen/native/tree-sitter-ada/parser.c linguist-generated -diff -merge
+ada-astgen/native/tree-sitter-ada/node-types.json linguist-generated -diff
+ada-astgen/native/tree-sitter-ada/** linguist-vendored -text
+
+# Prebuilt grammar libraries: reproducible from the vendored sources, verified in CI.
+ada-astgen/native/prebuilt/** binary
+
+# Ada fixtures are test input only.
+# This fixture exists to test CRLF line endings: never normalize its bytes.
+tests/fixtures/crlf_line_endings.adb -text
+tests/** linguist-documentation

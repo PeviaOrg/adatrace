@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="JsonSchema.Net" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- Registers the update-goldens command line option (see UpdateGoldensOption.cs). -->
+  <ItemGroup>
+    <TestingPlatformBuilderHook Include="5C1F7A0E-3B7D-4F6E-9C1A-0D2B8E4A6F31"
+                                DisplayName="UpdateGoldens"
+                                TypeFullName="AdaAstgen.Tests.UpdateGoldensHook" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AdaAstgen\AdaAstgen.csproj" />
+  </ItemGroup>
+
+</Project>

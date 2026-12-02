@@ -1,0 +1,25 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# sbt / Scala
+target/
+.bsp/
+.metals/
+.bloop/
+.scala-build/
+project/project/
+ada2cpg/cpg.bin
+ada2cpg/workspace/
+
+# Python
+__pycache__/
+.venv/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

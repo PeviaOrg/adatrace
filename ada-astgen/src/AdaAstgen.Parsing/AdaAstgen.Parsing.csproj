@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <RuntimeIdentifiers>$(AdaReleaseRuntimeIdentifiers)</RuntimeIdentifiers>
+    <NativeRuntimesDir>$(MSBuildThisFileDirectory)..\..\native\prebuilt\runtimes\</NativeRuntimesDir>
+    <AdaNativeLibraryName Condition="$([MSBuild]::IsOSPlatform('Windows'))">tree-sitter-ada.dll</AdaNativeLibraryName>
+    <AdaNativeLibraryName Condition="$([MSBuild]::IsOSPlatform('Linux'))">libtree-sitter-ada.so</AdaNativeLibraryName>
+    <AdaNativeLibraryName Condition="$([MSBuild]::IsOSPlatform('OSX'))">libtree-sitter-ada.dylib</AdaNativeLibraryName>
+    <AdaNativeLibraryPath>$(NativeRuntimesDir)$(NETCoreSdkRuntimeIdentifier)\native\$(AdaNativeLibraryName)</AdaNativeLibraryPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TreeSitter.DotNet" />
+  </ItemGroup>
+
+  <!-- The committed, prebuilt tree-sitter-ada grammar for every supported RID (see
+       ada-astgen/native/build_native.py; CI proves they match the vendored sources). Laid out like
+       NuGet runtime assets so they land in bin/<config>/runtimes/<rid>/native/ of this project and
+       of every project referencing it. A fresh clone needs only the .NET SDK. -->
+  <ItemGroup>
+    <None Include="$(NativeRuntimesDir)**\*" Link="runtimes\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <Target Name="RequireAdaNativeLibrary" BeforeTargets="Build">
+    <Error Condition="!Exists('$(AdaNativeLibraryPath)')"
+           Text="Prebuilt tree-sitter-ada library not found at $(AdaNativeLibraryPath). Libraries are committed for win/linux/osx on x64 and arm64; for another platform run: python ada-astgen/native/build_native.py --rid RID" />
+  </Target>
+
+</Project>

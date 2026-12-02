@@ -1,0 +1,21 @@
+AdaTrace
+Copyright 2026 Peter Villadsen
+
+Licensed under the Apache License, Version 2.0 (see LICENSE), except for the third-party material below,
+which keeps its own licence.
+
+Third-party material
+--------------------
+
+ada-astgen/native/tree-sitter-ada/
+    tree-sitter-ada, commit b1d2035a83c43c0c66bf249ef8188ddfd12b9ca0, by Emmanuel Briot.
+    MIT licence: ada-astgen/native/tree-sitter-ada/LICENSE.txt. The prebuilt libraries in
+    ada-astgen/native/prebuilt/ are compiled from it (reproducibly, checked in CI).
+
+Disclosure
+----------
+
+ada-astgen and ada-graph were written during the contest period (November - December 2026) in a private
+repository (joern-ada, a Joern frontend for Ada) and imported here at its commit 9d51107. ada2cpg, the
+Joern part of that repository, is not included. Relate.Net, the .NET client AdaTrace uses, was written by
+the author in November 2026, contributed to the Relate project, and is now maintained in relatedb/relate.

@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/ada-astgen/" />
+  <Folder Name="/ada-astgen/src/">
+    <Project Path="ada-astgen/src/AdaAstgen.Parsing/AdaAstgen.Parsing.csproj" />
+    <Project Path="ada-astgen/src/AdaAstgen/AdaAstgen.csproj" />
+  </Folder>
+  <Folder Name="/ada-astgen/tests/">
+    <Project Path="ada-astgen/tests/AdaAstgen.Parsing.Tests/AdaAstgen.Parsing.Tests.csproj" />
+    <Project Path="ada-astgen/tests/AdaAstgen.Tests/AdaAstgen.Tests.csproj" />
+  </Folder>
+  <Folder Name="/ada-graph/" />
+  <Folder Name="/ada-graph/src/">
+    <Project Path="ada-graph/src/AdaGraph.Cli/AdaGraph.Cli.csproj" />
+    <Project Path="ada-graph/src/AdaGraph/AdaGraph.csproj" />
+  </Folder>
+  <Folder Name="/ada-graph/tests/">
+    <Project Path="ada-graph/tests/AdaGraph.Tests/AdaGraph.Tests.csproj" />
+  </Folder>
+</Solution>

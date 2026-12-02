@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- ada-graph command line: ada-astgen output -> graph-v1 JSON (docs/schema/graph-v1.md) or a Cypher script. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>ada-graph</AssemblyName>
+    <RootNamespace>AdaGraph.Cli</RootNamespace>
+    <Version>0.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AdaGraph\AdaGraph.csproj" />
+  </ItemGroup>
+
+</Project>

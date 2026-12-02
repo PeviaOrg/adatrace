@@ -1,0 +1,70 @@
+# Build and test AdaTrace on Linux, macOS and Windows.
+# Every tool and action is pinned; see docs/TOOLCHAIN.md when bumping anything here.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The grammar libraries are committed so a fresh clone needs only the .NET SDK. This job proves
+  # they are exactly what the pinned zig produces from the vendored, checksummed parser sources.
+  native-reproducible:
+    name: prebuilt grammar is reproducible
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13.17"
+
+      - name: Install zig
+        run: python -m pip install --disable-pip-version-check -r ada-astgen/native/requirements.txt
+
+      - name: Rebuild every RID and compare bytes with the committed libraries
+        run: python ada-astgen/native/build_native.py --all --check
+
+  # Uses only what's committed, exactly as on a judge's machine: the .NET SDK and nothing else.
+  build-and-test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    defaults:
+      run:
+        shell: bash
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore (locked)
+        run: dotnet restore adatrace.slnx --locked-mode
+
+      - name: Build
+        run: dotnet build adatrace.slnx --no-restore --configuration Release
+
+      - name: Test
+        run: dotnet test --solution adatrace.slnx --no-build --configuration Release

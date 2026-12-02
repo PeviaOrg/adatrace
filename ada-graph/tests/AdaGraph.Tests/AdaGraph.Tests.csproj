@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="JsonSchema.Net" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- Tests run the real ada-astgen in-process to produce ada-graph's input, with the same helpers as
+       ada-astgen's own tests (shared by linking, not copied). -->
+  <ItemGroup>
+    <Compile Include="..\..\..\ada-astgen\tests\AdaAstgen.Tests\Astgen.cs" Link="Shared\Astgen.cs" />
+    <Compile Include="..\..\..\ada-astgen\tests\AdaAstgen.Tests\RepoPaths.cs" Link="Shared\RepoPaths.cs" />
+    <Compile Include="..\..\..\ada-astgen\tests\AdaAstgen.Tests\TempDirectory.cs" Link="Shared\TempDirectory.cs" />
+  </ItemGroup>
+
+  <!-- Registers the update-goldens command line option (see GraphGolden.cs). -->
+  <ItemGroup>
+    <TestingPlatformBuilderHook Include="8E2B4C61-7A3D-4F15-B9E0-2C6D1A5F7B42"
+                                DisplayName="UpdateGraphGoldens"
+                                TypeFullName="AdaGraph.Tests.UpdateGraphGoldensHook" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\ada-astgen\src\AdaAstgen\AdaAstgen.csproj" />
+    <ProjectReference Include="..\..\src\AdaGraph\AdaGraph.csproj" />
+    <ProjectReference Include="..\..\src\AdaGraph.Cli\AdaGraph.Cli.csproj" />
+  </ItemGroup>
+
+</Project>

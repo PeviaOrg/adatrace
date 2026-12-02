@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pevia.com/joern-ada/schema/graph-v1.schema.json",
+  "title": "ada-graph property graph, schema version 1",
+  "description": "The graph.json written by ada-graph. See docs/schema/graph-v1.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "tool", "input", "nodes", "edges", "diagnostics"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "ada-graph" },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "input": {
+      "description": "What the graph was built from: the ada-astgen run it read.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["astgenVersion", "grammarCommit", "files"],
+      "properties": {
+        "astgenVersion": { "type": "string", "minLength": 1 },
+        "grammarCommit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "files": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "nodes": {
+      "description": "Sorted by id (ordinal). Ids are unique.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/node" }
+    },
+    "edges": {
+      "description": "Sorted by (from, type, to), ordinal. At most one edge per (type, from, to).",
+      "type": "array",
+      "items": { "$ref": "#/$defs/edge" }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unresolvedCalls", "ambiguousCalls", "unresolvedNames", "parseErrors"],
+      "properties": {
+        "unresolvedCalls": { "type": "array", "items": { "$ref": "#/$defs/unresolved" } },
+        "ambiguousCalls": { "type": "array", "items": { "$ref": "#/$defs/ambiguous" } },
+        "unresolvedNames": {
+          "description": "Names in Global, Depends and Refined_State aspects that resolve to no variable or parameter.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/unresolved" }
+        },
+        "parseErrors": {
+          "description": "ERROR and MISSING nodes in the input, so the graph's consumers know which code is incomplete.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["site", "kind"],
+            "properties": {
+              "site": { "$ref": "#/$defs/site" },
+              "kind": { "enum": ["ERROR", "MISSING"] }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "site": {
+      "description": "<path>:<line>:<col>, line and col 1-based as in the AST.",
+      "type": "string",
+      "pattern": "^[^\\\\]+:[1-9][0-9]*:[1-9][0-9]*$"
+    },
+    "unresolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["site", "name", "reason"],
+      "properties": {
+        "site": { "$ref": "#/$defs/site" },
+        "name": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "ambiguous": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["site", "name", "candidates"],
+      "properties": {
+        "site": { "$ref": "#/$defs/site" },
+        "name": { "type": "string", "minLength": 1 },
+        "candidates": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "value": {
+      "description": "Property values are what Cypher can store: scalars, or arrays of one scalar type.",
+      "oneOf": [
+        { "type": ["string", "integer", "boolean"] },
+        { "type": "array", "items": { "type": "string" } },
+        { "type": "array", "items": { "type": "integer" } }
+      ]
+    },
+    "props": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]*$" },
+      "additionalProperties": { "$ref": "#/$defs/value" }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "props"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "enum": ["File", "Package", "Subprogram", "Parameter", "Variable", "TypeDecl"] },
+        "props": { "$ref": "#/$defs/props" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "label": { "const": "File" } } },
+          "then": {
+            "properties": {
+              "id": { "pattern": "^file:." },
+              "props": {
+                "required": ["path", "sha256", "lineCount"],
+                "properties": {
+                  "path": { "type": "string" },
+                  "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                  "lineCount": { "type": "integer", "minimum": 0 }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "label": { "const": "Package" } } },
+          "then": {
+            "properties": {
+              "id": { "pattern": "^pkg:." },
+              "props": { "required": ["qname", "file", "line"], "properties": { "line": { "type": "integer", "minimum": 1 } } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "label": { "const": "Subprogram" } } },
+          "then": {
+            "properties": {
+              "id": { "pattern": "^sub:." },
+              "props": {
+                "required": ["qname", "name", "kind", "file", "line"],
+                "properties": {
+                  "kind": { "enum": ["procedure", "function"] },
+                  "line": { "type": "integer", "minimum": 1 },
+                  "traceTo": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "label": { "const": "Parameter" } } },
+          "then": {
+            "properties": {
+              "id": { "pattern": "^param:." },
+              "props": {
+                "required": ["name", "mode", "type", "index"],
+                "properties": {
+                  "mode": { "enum": ["in", "out", "in out"] },
+                  "index": { "type": "integer", "minimum": 1 }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "label": { "const": "Variable" } } },
+          "then": {
+            "properties": {
+              "id": { "pattern": "^var:." },
+              "props": {
+                "required": ["qname", "kind", "file", "line"],
+                "properties": {
+                  "kind": { "enum": ["object", "constant", "abstract_state"] },
+                  "line": { "type": "integer", "minimum": 1 }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "label": { "const": "TypeDecl" } } },
+          "then": {
+            "properties": {
+              "id": { "pattern": "^type:." },
+              "props": { "required": ["qname", "file", "line"], "properties": { "line": { "type": "integer", "minimum": 1 } } }
+            }
+          }
+        }
+      ]
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "from", "to", "props"],
+      "properties": {
+        "type": { "enum": ["CONTAINS", "CALLS", "READS", "WRITES", "FLOWS_TO", "CONSTITUENT_OF"] },
+        "from": { "type": "string", "minLength": 1 },
+        "to": { "type": "string", "minLength": 1 },
+        "props": { "$ref": "#/$defs/props" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "CALLS" } } },
+          "then": {
+            "properties": {
+              "props": {
+                "required": ["sites"],
+                "properties": { "sites": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/site" } } }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "enum": ["READS", "WRITES"] } } },
+          "then": {
+            "properties": {
+              "props": { "required": ["source"], "properties": { "source": { "enum": ["global", "body"] } } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "FLOWS_TO" } } },
+          "then": {
+            "properties": {
+              "props": {
+                "required": ["via"],
+                "properties": { "via": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^sub:." } } }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

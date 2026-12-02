@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- ada-astgen: Ada source -> JSON AST (docs/schema/ast-v1.md). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>ada-astgen</AssemblyName>
+    <RootNamespace>AdaAstgen</RootNamespace>
+    <Version>0.1.0</Version>
+    <!-- The version is written into manifest.json; a git hash suffix would make output differ per commit. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <RuntimeIdentifiers>$(AdaReleaseRuntimeIdentifiers)</RuntimeIdentifiers>
+    <!-- Unconditional, so restore sees the same packages with or without -r (lock files), and every build
+         runs the trim analyzers (warnings are errors). -->
+    <PublishTrimmed>true</PublishTrimmed>
+    <!-- No ICU dependency: bare Linux images (e.g. ubuntu:24.04) have no libicu, and the runtime aborts
+         without it. ada-astgen needs no culture data: comparisons are ordinal, numbers invariant. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <!-- PublishTrimmed makes the SDK add Microsoft.NET.ILLink.Tasks at the version its own bundle names, so a
+       newer 10.0 SDK (global.json rolls forward) would change the lock file and fail CI's locked restore.
+       Pin it here instead. Bump together with docs/TOOLCHAIN.md and packages.lock.json. -->
+  <ItemGroup>
+    <KnownILLinkPack Update="Microsoft.NET.ILLink.Tasks" ILLinkPackVersion="10.0.14" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="JsonSchema.Net" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AdaAstgen.Parsing\AdaAstgen.Parsing.csproj" />
+  </ItemGroup>
+
+  <!-- The contract's JSON Schemas, embedded so Debug builds can validate their own output. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\..\docs\schema\ast-v1.schema.json" LogicalName="ast-v1.schema.json" />
+    <EmbeddedResource Include="..\..\..\docs\schema\manifest-v1.schema.json" LogicalName="manifest-v1.schema.json" />
+  </ItemGroup>
+
+  <!-- Release: a self-contained single-file executable per RID (no .NET install needed), e.g.
+       dotnet publish ada-astgen/src/AdaAstgen -c Release -r linux-x64
+       The native libraries (tree-sitter core and our grammar) are bundled and extracted on first run. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <!-- The bundled .NET runtime, pinned so the release doesn't depend on which 10.0 SDK built it. -->
+    <RuntimeFrameworkVersion>10.0.14</RuntimeFrameworkVersion>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <!-- AdaAstgen.Parsing copies the grammar for every RID (runtimes/<rid>/native/). A RID-specific publish
+       keeps only its own, and fails loudly if there is none. The RID is read from the file's source folder
+       (prebuilt/runtimes/<rid>/native/<lib>, FullPath has the host's separators), not from RelativePath, whose
+       separators are mixed on Unix ("runtimes\" from the Link plus "linux-x64/native/" from RecursiveDir). -->
+  <Target Name="KeepOnlyTargetGrammarLibrary" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(RuntimeIdentifier)' != ''">
+    <ItemGroup>
+      <!-- Every published file under runtimes/ comes from AdaAstgen.Parsing; NuGet native assets of a
+           RID-specific publish (the tree-sitter core) are flattened and never start with runtimes. -->
+      <_RuntimesFile Include="@(ResolvedFileToPublish)"
+                     Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('runtimes'))">
+        <GrammarRid>$([System.IO.Path]::GetFileName($([System.IO.Path]::GetDirectoryName($([System.IO.Path]::GetDirectoryName('%(ResolvedFileToPublish.FullPath)'))))))</GrammarRid>
+      </_RuntimesFile>
+      <_TargetGrammar Include="@(_RuntimesFile)" Condition="'%(_RuntimesFile.GrammarRid)' == '$(RuntimeIdentifier)'">
+        <RelativePath>runtimes/$(RuntimeIdentifier)/native/%(_RuntimesFile.Filename)%(_RuntimesFile.Extension)</RelativePath>
+      </_TargetGrammar>
+      <ResolvedFileToPublish Remove="@(_RuntimesFile)" />
+      <ResolvedFileToPublish Include="@(_TargetGrammar)" />
+      <!-- The release is one executable: no symbol files from referenced projects next to it. -->
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+    <Error Condition="'@(_TargetGrammar)' == ''"
+           Text="No prebuilt tree-sitter-ada library for $(RuntimeIdentifier). Build one with: python ada-astgen/native/build_native.py --rid $(RuntimeIdentifier)" />
+  </Target>
+
+</Project>

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- ada-graph: ada-astgen's JSON AST (docs/schema/ast-v1.md) -> property graph (docs/schema/graph-v1.md). -->
+  <PropertyGroup>
+    <RootNamespace>AdaGraph</RootNamespace>
+    <Version>0.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+</Project>

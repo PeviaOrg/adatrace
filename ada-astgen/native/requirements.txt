@@ -1,0 +1,2 @@
+# Pinned C toolchain for compiling the vendored tree-sitter-ada parser (see docs/TOOLCHAIN.md).
+ziglang==0.15.2
