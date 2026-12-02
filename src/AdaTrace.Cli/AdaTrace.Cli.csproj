@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- adatrace command line. extract-spec: a project's documents + code graph -> trace.json (docs/schema/trace-v1.md). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>adatrace</AssemblyName>
+    <RootNamespace>AdaTrace.Cli</RootNamespace>
+    <Version>0.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AdaTrace.Spec\AdaTrace.Spec.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pevia.com/adatrace/schema/trace-v1.schema.json",
+  "title": "AdaTrace trace graph, schema version 1",
+  "description": "The trace.json written by adatrace extract-spec. See docs/schema/trace-v1.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "tool", "input", "nodes", "edges", "diagnostics"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": { "name": { "const": "adatrace-spec" }, "version": { "type": "string", "minLength": 1 } }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["codeGraph", "documents"],
+      "properties": {
+        "codeGraph": { "$ref": "#/$defs/sha256" },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "sha256"],
+            "properties": { "path": { "type": "string", "minLength": 1 }, "sha256": { "$ref": "#/$defs/sha256" } }
+          }
+        }
+      }
+    },
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+    "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["brokenTraces", "unparsed"],
+      "properties": {
+        "brokenTraces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "target", "site", "reason"],
+            "properties": {
+              "from": { "type": "string", "minLength": 1 },
+              "target": { "type": "string", "minLength": 1 },
+              "site": { "type": "string", "minLength": 1 },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "unparsed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["document", "text", "reason"],
+            "properties": {
+              "document": { "type": "string", "minLength": 1 },
+              "text": { "type": "string" },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "value": {
+      "oneOf": [
+        { "type": ["string", "integer", "boolean"] },
+        { "type": "array", "items": { "type": "string" } },
+        { "type": "array", "items": { "type": "integer" } }
+      ]
+    },
+    "props": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]*$" },
+      "additionalProperties": { "$ref": "#/$defs/value" }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "props"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "enum": ["Requirement", "SpecUnit", "DesignUnit", "SystemTest", "ProblemReport"] },
+        "props": { "$ref": "#/$defs/props" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "label": { "const": "Requirement" } } },
+          "then": {
+            "properties": {
+              "id": { "pattern": "^req:." },
+              "props": { "required": ["reqId", "kind", "source"], "properties": { "kind": { "enum": ["scenario", "condition", "sfr"] } } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "label": { "const": "SpecUnit" } } },
+          "then": { "properties": { "id": { "pattern": "^spec:FS\\." }, "props": { "required": ["unitId", "file", "line"] } } }
+        },
+        {
+          "if": { "properties": { "label": { "const": "DesignUnit" } } },
+          "then": { "properties": { "id": { "pattern": "^design:FD\\." }, "props": { "required": ["unitId", "file", "line"] } } }
+        },
+        {
+          "if": { "properties": { "label": { "const": "SystemTest" } } },
+          "then": { "properties": { "id": { "pattern": "^test:ST\\." }, "props": { "required": ["testId", "name"] } } }
+        },
+        {
+          "if": { "properties": { "label": { "const": "ProblemReport" } } },
+          "then": {
+            "properties": {
+              "id": { "pattern": "^fault:[0-9]+$" },
+              "props": { "required": ["number", "title"], "properties": { "number": { "type": "integer", "minimum": 1 } } }
+            }
+          }
+        }
+      ]
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "from", "to", "props"],
+      "properties": {
+        "type": { "enum": ["TRACES_TO", "PART_OF", "VERIFIES", "MENTIONS"] },
+        "from": { "type": "string", "minLength": 1 },
+        "to": { "type": "string", "minLength": 1 },
+        "props": { "$ref": "#/$defs/props" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "TRACES_TO" } } },
+          "then": { "properties": { "props": { "required": ["site"] } } }
+        }
+      ]
+    }
+  }
+}

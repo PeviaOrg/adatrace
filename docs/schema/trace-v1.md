@@ -36,11 +36,11 @@ timestamps), property values Cypher can store, and any change to labels, types, 
 
 | Type | From → To | Properties | Source |
 | --- | --- | --- | --- |
-| `TRACES_TO` | Subprogram → DesignUnit | **`site`** (`file:line` of the comment) | `-- Traceto :` comments in the code (graph-v1 `traceTo`) |
-| `TRACES_TO` | DesignUnit → SpecUnit or Requirement; SpecUnit → Requirement | **`site`** (`file:line` of `\traceto`) | `\traceto{…}` in the formal design and specification |
+| `TRACES_TO` | Subprogram → DesignUnit | **`site`** (the subprogram's `file:line`) | `-- Traceto :` comments in the code (graph-v1 `traceTo`, which ada-graph stores per subprogram) |
+| `TRACES_TO` | DesignUnit → SpecUnit, Requirement or DesignUnit; SpecUnit → Requirement or SpecUnit | **`site`** (`file:line` of `\traceto`) | `\traceto{…}` in the formal design and specification |
 | `PART_OF` | Requirement (`condition`) → Requirement (`scenario`) | | the condition's id prefix |
 | `VERIFIES` | SystemTest → DesignUnit | | the FD units a test lists |
-| `MENTIONS` | ProblemReport → Subprogram, Package, DesignUnit or SpecUnit | | a dotted name in the report's title that is exactly a unit's name |
+| `MENTIONS` | ProblemReport → Subprogram, Package, DesignUnit or SpecUnit | | a name in the report's title that is exactly one unit's name: a dotted name compared case-insensitively with qualified names (`AdminToken.GetRole`), a single word case-sensitively with simple names (`TokenAuthCertOk`); one edge per kind of unit, none when a name is ambiguous within a kind |
 
 A trace target is matched **case-insensitively** to a unit or requirement defined in the documents, after LaTeX
 escapes are removed (`FDP\_RIP.2.1` is `FDP_RIP.2.1`). Ids keep the spelling of the defining document.

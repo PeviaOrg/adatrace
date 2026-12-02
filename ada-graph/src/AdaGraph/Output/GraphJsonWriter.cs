@@ -44,6 +44,12 @@ public static class GraphJsonWriter
         return Utf8.GetBytes(o.ToString());
     }
 
+    /// <summary>A string as a JSON string literal, escaped as graph-v1 writes it (for other writers of the same layout).</summary>
+    public static string Json(string value) => Str(value);
+
+    /// <summary>A property map as a JSON object, keys sorted, values as graph-v1 writes them.</summary>
+    public static string Json(IReadOnlyDictionary<string, object> props) => Props(props);
+
     private static string UnresolvedJson(Unresolved u) =>
         $"{{ \"site\": {Str(u.Site)}, \"name\": {Str(u.Name)}, \"reason\": {Str(u.Reason)} }}";
 
