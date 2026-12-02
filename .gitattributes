@@ -14,3 +14,6 @@ ada-astgen/native/prebuilt/** binary
 # This fixture exists to test CRLF line endings: never normalize its bytes.
 tests/fixtures/crlf_line_endings.adb -text
 tests/** linguist-documentation
+
+# Third-party data is kept byte for byte (Tokeneer sources use CRLF; hashes and positions must match upstream).
+data/tokeneer/** -text

@@ -12,6 +12,12 @@ ada-astgen/native/tree-sitter-ada/
     MIT licence: ada-astgen/native/tree-sitter-ada/LICENSE.txt. The prebuilt libraries in
     ada-astgen/native/prebuilt/ are compiled from it (reproducibly, checked in CI).
 
+data/tokeneer/
+    Tokeneer ID Station code and documents: NSA Technology Transfer Agreement (data/tokeneer/docs/nsa_tta.pdf),
+    the Protection Profile is not under copyright, and the SPARK 2014 code comes from AdaCore's spark2014
+    repository under the GPL v3 (data/tokeneer/code/COPYING). Details and checksums: data/tokeneer/README.md.
+    NSA does not endorse AdaTrace.
+
 Disclosure
 ----------
 
