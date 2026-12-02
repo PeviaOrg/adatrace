@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="JsonSchema.Net" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- RepoPaths and TempDirectory are shared with ada-astgen's tests (linked, not copied). -->
+  <ItemGroup>
+    <Compile Include="..\..\ada-astgen\tests\AdaAstgen.Tests\RepoPaths.cs" Link="Shared\RepoPaths.cs" />
+    <Compile Include="..\..\ada-astgen\tests\AdaAstgen.Tests\TempDirectory.cs" Link="Shared\TempDirectory.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AdaTrace.Spec\AdaTrace.Spec.csproj" />
+  </ItemGroup>
+
+</Project>

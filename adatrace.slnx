@@ -16,4 +16,10 @@
   <Folder Name="/ada-graph/tests/">
     <Project Path="ada-graph/tests/AdaGraph.Tests/AdaGraph.Tests.csproj" />
   </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/AdaTrace.Spec/AdaTrace.Spec.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AdaTrace.Spec.Tests/AdaTrace.Spec.Tests.csproj" />
+  </Folder>
 </Solution>

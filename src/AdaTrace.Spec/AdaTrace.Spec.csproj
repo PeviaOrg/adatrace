@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The lifecycle layer: requirements, formal spec and design, system tests and problem reports from a project's
+       documents, linked to ada-graph's code graph (docs/schema/trace-v1.md). -->
+  <PropertyGroup>
+    <RootNamespace>AdaTrace.Spec</RootNamespace>
+    <Version>0.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="PdfPig" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ada-graph\src\AdaGraph\AdaGraph.csproj" />
+  </ItemGroup>
+
+</Project>
