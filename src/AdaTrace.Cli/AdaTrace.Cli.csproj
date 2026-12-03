@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AdaTrace.Spec\AdaTrace.Spec.csproj" />
+    <ProjectReference Include="..\AdaTrace.Summaries\AdaTrace.Summaries.csproj" />
   </ItemGroup>
 
 </Project>

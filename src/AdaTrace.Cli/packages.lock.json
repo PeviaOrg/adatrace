@@ -12,6 +12,12 @@
           "PdfPig": "[0.1.16, 0.1.16]"
         }
       },
+      "adatrace.summaries": {
+        "type": "Project",
+        "dependencies": {
+          "AdaGraph": "[0.1.0, )"
+        }
+      },
       "PdfPig": {
         "type": "CentralTransitive",
         "requested": "[0.1.16, 0.1.16]",

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- AI summaries of code units (docs/schema/summaries-v1.md): searchable descriptions, never evidence.
+       Inputs come from ada-graph's code graph and the source files; results are cached by input hash and committed. -->
+  <PropertyGroup>
+    <RootNamespace>AdaTrace.Summaries</RootNamespace>
+    <Version>0.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ada-graph\src\AdaGraph\AdaGraph.csproj" />
+  </ItemGroup>
+
+</Project>
