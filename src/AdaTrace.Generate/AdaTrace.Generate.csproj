@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The synthetic process layer (docs/schema/process-v1.md): people, commits, reviews, tools and test runs that
+       Tokeneer's public release doesn't have, seeded and deterministic, with planted defects and their ground truth. -->
+  <PropertyGroup>
+    <RootNamespace>AdaTrace.Generate</RootNamespace>
+    <Version>0.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ada-graph\src\AdaGraph\AdaGraph.csproj" />
+  </ItemGroup>
+
+</Project>

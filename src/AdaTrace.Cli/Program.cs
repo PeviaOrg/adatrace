@@ -1,3 +1,4 @@
+using AdaTrace.Generate;
 using AdaTrace.Search;
 using AdaTrace.Spec.Trace;
 using AdaTrace.Summaries;
@@ -8,8 +9,11 @@ using AdaTrace.Summaries;
 // adatrace summarize --project <dir> [--model <name>] [--limit <n>] [--dry-run]
 //   reads  <dir>/generated/code.graph.json and <dir>/code, and the cached <dir>/generated/summaries.json
 //   sends only new or changed units to the model (key in OPENAI_API_KEY), writes <dir>/generated/summaries.json
+// adatrace generate --project <dir> [--seed <n>]
+//   reads  <dir>/generated/{code.graph,trace}.json
+//   writes <dir>/generated/process.json (synthetic process layer) and <dir>/generated/ground-truth.md
 // adatrace embed --project <dir>
-//   reads  <dir>/generated/{code.graph,trace,summaries}.json; embeds them with the committed local model
+//   reads  <dir>/generated/{code.graph,trace,summaries,process}.json; embeds them with the committed local model
 //   writes <dir>/generated/embeddings.json
 // adatrace search --project <dir> [--label <label>] [--top <n>] <query...>
 //   ranks nodes by meaning against <dir>/generated/embeddings.json (candidates only, never evidence)
@@ -17,6 +21,7 @@ using AdaTrace.Summaries;
 const string Usage = """
     usage: adatrace extract-spec --project <dir>
            adatrace summarize --project <dir> [--model <name>] [--limit <n>] [--dry-run]
+           adatrace generate --project <dir> [--seed <n>]
            adatrace embed --project <dir>
            adatrace search --project <dir> [--label <label>] [--top <n>] <query...>
     """;
@@ -26,18 +31,35 @@ return args switch
 {
     ["extract-spec", "--project", var project] => ExtractSpec(project),
     ["summarize", "--project", var project, .. var options] => await Summarize(project, options),
+    ["generate", "--project", var project] => Generate(project, ProcessGenerator.DefaultSeed),
+    ["generate", "--project", var project, "--seed", var seed] when int.TryParse(seed, out var s) => Generate(project, s),
     ["embed", "--project", var project] => Embed(project),
     ["search", "--project", var project, .. var options] when options.Length > 0 => Search(project, options),
     _ => UsageError(),
 };
 
+int Generate(string project, int seed)
+{
+    var generated = Path.Combine(project, "generated");
+    var codeGraph = Path.Combine(generated, "code.graph.json");
+    var traceGraph = Path.Combine(generated, "trace.json");
+    if (Missing(codeGraph, traceGraph)) return 2;
+
+    var process = ProcessGenerator.Generate(InputGraph.Load(codeGraph, traceGraph), seed);
+    File.WriteAllBytes(Path.Combine(generated, "process.json"), ProcessJsonWriter.Write(process));
+    File.WriteAllBytes(Path.Combine(generated, "ground-truth.md"), GroundTruthReport.Write(process));
+    Console.Error.WriteLine($"adatrace: {process.Nodes.Count} synthetic nodes, {process.Edges.Count} edges, {process.Planted.Count} planted defects (seed {seed}) -> {generated}");
+    return 0;
+}
+
 int Embed(string project)
 {
     var generated = Path.Combine(project, "generated");
-    string[] inputs = ["code.graph.json", "trace.json", "summaries.json"];
+    string[] inputs = ["code.graph.json", "trace.json", "summaries.json", "process.json"];
     if (Missing(inputs.Select(f => Path.Combine(generated, f)).ToArray())) return 2;
 
-    var texts = EmbeddingTexts.Build(Path.Combine(generated, inputs[0]), Path.Combine(generated, inputs[1]), Path.Combine(generated, inputs[2]));
+    var texts = EmbeddingTexts.Build(Path.Combine(generated, inputs[0]), Path.Combine(generated, inputs[1]), Path.Combine(generated, inputs[2]),
+        Path.Combine(generated, inputs[3]));
     using var embedder = new Embedder(EmbeddingModels.BgeSmall());
     var set = EmbeddingWriter.Embed(texts, embedder);
     var output = Path.Combine(generated, "embeddings.json");

@@ -24,9 +24,9 @@ silicon. Intel Macs can use everything except search.
 | `Requirement` | Title and text |
 | `SpecUnit`, `DesignUnit` | Section title and description |
 | `SystemTest` | Name and purpose |
-| `ProblemReport` | Title |
+| `ProblemReport` | Title and text (the synthetic reports in process-v1 have text) |
 
-Nodes without text are left out. Tokeneer: 1,266 vectors, 2.8 MB.
+Nodes without text are left out. Tokeneer: 1,268 vectors (including the two synthetic problem reports), 2.8 MB.
 
 ## Layout
 

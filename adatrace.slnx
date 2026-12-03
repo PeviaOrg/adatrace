@@ -19,6 +19,7 @@
   <Folder Name="/src/">
     <Project Path="src/AdaTrace.Cli/AdaTrace.Cli.csproj" />
     <Project Path="src/AdaTrace.Spec/AdaTrace.Spec.csproj" />
+    <Project Path="src/AdaTrace.Generate/AdaTrace.Generate.csproj" />
     <Project Path="src/AdaTrace.Search/AdaTrace.Search.csproj" />
     <Project Path="src/AdaTrace.Summaries/AdaTrace.Summaries.csproj" />
   </Folder>

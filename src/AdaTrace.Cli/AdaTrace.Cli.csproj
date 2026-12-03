@@ -14,6 +14,7 @@
     <ProjectReference Include="..\AdaTrace.Spec\AdaTrace.Spec.csproj" />
     <ProjectReference Include="..\AdaTrace.Summaries\AdaTrace.Summaries.csproj" />
     <ProjectReference Include="..\AdaTrace.Search\AdaTrace.Search.csproj" />
+    <ProjectReference Include="..\AdaTrace.Generate\AdaTrace.Generate.csproj" />
   </ItemGroup>
 
 </Project>

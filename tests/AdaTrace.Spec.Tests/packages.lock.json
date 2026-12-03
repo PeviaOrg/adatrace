@@ -173,6 +173,12 @@
       "adagraph": {
         "type": "Project"
       },
+      "adatrace.generate": {
+        "type": "Project",
+        "dependencies": {
+          "AdaGraph": "[0.1.0, )"
+        }
+      },
       "adatrace.search": {
         "type": "Project",
         "dependencies": {

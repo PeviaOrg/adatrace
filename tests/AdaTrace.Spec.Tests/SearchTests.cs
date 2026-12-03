@@ -11,7 +11,8 @@ public sealed class TokeneerEmbeddings : IDisposable
 
     public EmbeddingSet Committed { get; } = EmbeddingStore.Read(Path.Combine(Generated, "embeddings.json"));
     public IReadOnlyList<EmbeddingText> Texts { get; } = EmbeddingTexts.Build(
-        Path.Combine(Generated, "code.graph.json"), Path.Combine(Generated, "trace.json"), Path.Combine(Generated, "summaries.json"));
+        Path.Combine(Generated, "code.graph.json"), Path.Combine(Generated, "trace.json"), Path.Combine(Generated, "summaries.json"),
+        Path.Combine(Generated, "process.json"));
     public Embedder Embedder { get; } = new(EmbeddingModels.BgeSmall());
 
     public void Dispose() => Embedder.Dispose();
@@ -45,7 +46,7 @@ public sealed class SearchTests(TokeneerEmbeddings tokeneer) : IClassFixture<Tok
         Assert.Equal(63, counts["Package"]);
         Assert.Equal(217, counts["Requirement"]);
         Assert.Equal(33, counts["SystemTest"]);
-        Assert.Equal(54, counts["ProblemReport"]);
+        Assert.Equal(54 + 2, counts["ProblemReport"]); // Tokeneer's fault log and the two synthetic reports
         Assert.True(counts["DesignUnit"] > 140 && counts["SpecUnit"] > 100);
     }
 
@@ -95,6 +96,25 @@ public sealed class SearchTests(TokeneerEmbeddings tokeneer) : IClassFixture<Tok
         Assert.All(hits, h => Assert.Equal("DesignUnit", h.Label));
         Assert.Equal(hits.OrderByDescending(h => h.Score).Select(h => h.Id), hits.Select(h => h.Id));
         Assert.Contains(hits, h => h.Id.Contains("Alarm", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_new_report_finds_its_duplicate_by_meaning_and_the_real_fault_only_through_the_graph()
+    {
+        // The planted near-duplicates (ground-truth.md): S1 is untriaged, S2 mentions the code, fault 15 is Tokeneer's.
+        var text = tokeneer.Texts.Single(t => t.Id == "fault:S1").Text;
+        var hits = new VectorIndex(tokeneer.Committed).Search(tokeneer.Embedder.EmbedQuery(text), 6, "ProblemReport")
+            .Select(h => h.Id).Where(id => id != "fault:S1").ToList();
+
+        Assert.Equal("fault:S2", hits[0]);
+        Assert.DoesNotContain("fault:15", hits);
+
+        using var process = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(TokeneerEmbeddings.Generated, "process.json")));
+        using var trace = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(TokeneerEmbeddings.Generated, "trace.json")));
+        IEnumerable<(string From, string To)> Mentions(JsonDocument d) => d.RootElement.GetProperty("edges").EnumerateArray()
+            .Where(e => e.GetProperty("type").GetString() == "MENTIONS").Select(e => (e.GetProperty("from").GetString()!, e.GetProperty("to").GetString()!));
+        var code = Mentions(process).Where(m => m.From == "fault:S2").Select(m => m.To).ToHashSet();
+        Assert.Contains(Mentions(trace), m => m.From == "fault:15" && code.Contains(m.To));
     }
 
     [Fact]

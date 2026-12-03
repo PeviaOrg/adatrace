@@ -11,7 +11,7 @@ public sealed record EmbeddingText(string Id, string Label, string Text);
 /// </summary>
 public static class EmbeddingTexts
 {
-    public static IReadOnlyList<EmbeddingText> Build(string codeGraphPath, string traceGraphPath, string summariesPath)
+    public static IReadOnlyList<EmbeddingText> Build(string codeGraphPath, string traceGraphPath, string summariesPath, string processPath)
     {
         var items = new List<EmbeddingText>();
         var labels = Labels(codeGraphPath);
@@ -25,7 +25,8 @@ public static class EmbeddingTexts
         }
 
         using var trace = JsonDocument.Parse(File.ReadAllBytes(traceGraphPath));
-        foreach (var node in trace.RootElement.GetProperty("nodes").EnumerateArray())
+        using var process = JsonDocument.Parse(File.ReadAllBytes(processPath));
+        foreach (var node in trace.RootElement.GetProperty("nodes").EnumerateArray().Concat(process.RootElement.GetProperty("nodes").EnumerateArray()))
         {
             var label = node.GetProperty("label").GetString()!;
             var p = node.GetProperty("props");
@@ -35,7 +36,7 @@ public static class EmbeddingTexts
                 "Requirement" => Join(Prop("title"), Prop("text")),
                 "SpecUnit" or "DesignUnit" => Join(Prop("section"), Prop("description")),
                 "SystemTest" => Join(Prop("name"), Prop("purpose")),
-                "ProblemReport" => Prop("title"),
+                "ProblemReport" => Join(Prop("title"), Prop("text")),
                 _ => "",
             };
             if (text.Length > 0) items.Add(new EmbeddingText(node.GetProperty("id").GetString()!, label, text));
