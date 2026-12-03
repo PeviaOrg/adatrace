@@ -41,7 +41,7 @@ public sealed class StoreTests(TokeneerStore store, TokeneerEmbeddings embedding
     [Fact]
     public void Every_node_and_relationship_of_every_layer_is_loaded()
     {
-        Assert.Equal(1946 + 586 + 202, store.Result.Nodes);
+        Assert.Equal(1946 + 586 + 81 + 202, store.Result.Nodes); // code, trace, broken trace links, process
         foreach (var (label, count) in store.Result.NodesByLabel)
             Assert.Equal(count, store.Conn.Query($"MATCH (n:{label}) RETURN count(n)").Scalar<long>());
         foreach (var (type, count) in store.Result.EdgesByType)

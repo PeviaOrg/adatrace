@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The questions AdaTrace answers (docs/tools.md), as queries over the Relate store. The MCP server exposes them;
+       tests call them directly. -->
+  <PropertyGroup>
+    <RootNamespace>AdaTrace.Tools</RootNamespace>
+    <Version>0.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AdaTrace.Store\AdaTrace.Store.csproj" />
+  </ItemGroup>
+
+</Project>

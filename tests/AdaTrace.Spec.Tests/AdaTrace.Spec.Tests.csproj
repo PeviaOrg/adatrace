@@ -24,6 +24,7 @@
     <ProjectReference Include="..\..\src\AdaTrace.Search\AdaTrace.Search.csproj" />
     <ProjectReference Include="..\..\src\AdaTrace.Generate\AdaTrace.Generate.csproj" />
     <ProjectReference Include="..\..\src\AdaTrace.Store\AdaTrace.Store.csproj" />
+    <ProjectReference Include="..\..\src\AdaTrace.Tools\AdaTrace.Tools.csproj" />
   </ItemGroup>
 
 </Project>

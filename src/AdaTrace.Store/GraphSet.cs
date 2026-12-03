@@ -17,6 +17,8 @@ public sealed record StoreEdge(string Type, string From, string To, Dictionary<s
 public sealed class GraphSet
 {
     public const string Searchable = "Searchable";
+    public const string BrokenTrace = "BrokenTrace";
+    public const string HasBrokenTrace = "HAS_BROKEN_TRACE";
 
     public required IReadOnlyList<StoreNode> Nodes { get; init; }
     public required IReadOnlyList<StoreEdge> Edges { get; init; }
@@ -43,6 +45,22 @@ public sealed class GraphSet
             foreach (var e in json.RootElement.GetProperty("edges").EnumerateArray())
                 edges.Add(new StoreEdge(e.GetProperty("type").GetString()!, e.GetProperty("from").GetString()!, e.GetProperty("to").GetString()!,
                     e.TryGetProperty("props", out var p) ? Props(p) : []));
+
+            // Broken trace links (trace-v1 diagnostics) become nodes, so queries can find them next to what they break.
+            if (layer == "trace")
+            {
+                var number = 0;
+                foreach (var b in json.RootElement.GetProperty("diagnostics").GetProperty("brokenTraces").EnumerateArray())
+                {
+                    var id = $"broken:{++number:D3}";
+                    var props = Props(b);
+                    props.Remove("from");
+                    props["id"] = id;
+                    props["layer"] = layer;
+                    nodes.Add(id, new StoreNode(id, BrokenTrace, layer, props));
+                    edges.Add(new StoreEdge(HasBrokenTrace, b.GetProperty("from").GetString()!, id, []));
+                }
+            }
         }
 
         // AI summaries: searchable descriptions on code nodes, kept apart from the source comment (doc).
