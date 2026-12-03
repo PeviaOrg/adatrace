@@ -193,6 +193,13 @@
           "PdfPig": "[0.1.16, 0.1.16]"
         }
       },
+      "adatrace.store": {
+        "type": "Project",
+        "dependencies": {
+          "AdaTrace.Search": "[0.1.0, )",
+          "Relate.Net": "[1.5.0, 1.5.0]"
+        }
+      },
       "adatrace.summaries": {
         "type": "Project",
         "dependencies": {
@@ -219,6 +226,12 @@
         "requested": "[0.1.16, 0.1.16]",
         "resolved": "0.1.16",
         "contentHash": "qQcbsNMYVY+K5ELptax2S8thNMk0+rSQq3H/KdYj3LLcko8yTCz8y5KIvsKxIyAuTN0ZYNnfsZkM+0EvxTwHVA=="
+      },
+      "Relate.Net": {
+        "type": "CentralTransitive",
+        "requested": "[1.5.0, 1.5.0]",
+        "resolved": "1.5.0",
+        "contentHash": "j61DSrHfQ1bqxnXcT15rZTGpa0eA/NNwoFY5iMP6GV4PsLoObOEAtW+KTDhNH9tOIDXgcTRp84csjZ3xEjoupg=="
       }
     }
   }

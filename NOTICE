@@ -17,6 +17,10 @@ data/tokeneer/
     the Protection Profile is not under copyright, and the SPARK 2014 code comes from AdaCore's spark2014
     repository under the GPL v3 (data/tokeneer/code/COPYING). Details and checksums: data/tokeneer/README.md.
     NSA does not endorse AdaTrace.
+packages/Relate.Net.1.5.0.nupkg
+    Relate.Net 1.5.0 with relate's native library, from the relatedb/relate v1.5.0 release, Apache-2.0.
+    Checksum and reason for the local feed: packages/README.md.
+
 models/bge-small-en-v1.5/
     bge-small-en-v1.5 by BAAI (FlagEmbedding), MIT licence: models/bge-small-en-v1.5/LICENSE. The int8 ONNX
     export is Xenova's (Hugging Face). Source revisions and checksums: models/bge-small-en-v1.5/README.md.

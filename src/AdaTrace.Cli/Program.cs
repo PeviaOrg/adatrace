@@ -1,5 +1,7 @@
 using AdaTrace.Generate;
 using AdaTrace.Search;
+using AdaTrace.Store;
+using Relate.Net;
 using AdaTrace.Spec.Trace;
 using AdaTrace.Summaries;
 
@@ -15,6 +17,9 @@ using AdaTrace.Summaries;
 // adatrace embed --project <dir>
 //   reads  <dir>/generated/{code.graph,trace,summaries,process}.json; embeds them with the committed local model
 //   writes <dir>/generated/embeddings.json
+// adatrace build --project <dir> [--out <store>]
+//   reads  <dir>/generated/{code.graph,trace,process,summaries,embeddings}.json
+//   writes a new Relate store at <store> (default <dir>/store; it must not exist yet), see docs/store.md
 // adatrace search --project <dir> [--label <label>] [--top <n>] <query...>
 //   ranks nodes by meaning against <dir>/generated/embeddings.json (candidates only, never evidence)
 // Exit codes: 0 done; 1 some summaries failed; 2 usage error or missing input.
@@ -23,6 +28,7 @@ const string Usage = """
            adatrace summarize --project <dir> [--model <name>] [--limit <n>] [--dry-run]
            adatrace generate --project <dir> [--seed <n>]
            adatrace embed --project <dir>
+           adatrace build --project <dir> [--out <store>]
            adatrace search --project <dir> [--label <label>] [--top <n>] <query...>
     """;
 const string DefaultModel = "gpt-5.5";
@@ -34,6 +40,8 @@ return args switch
     ["generate", "--project", var project] => Generate(project, ProcessGenerator.DefaultSeed),
     ["generate", "--project", var project, "--seed", var seed] when int.TryParse(seed, out var s) => Generate(project, s),
     ["embed", "--project", var project] => Embed(project),
+    ["build", "--project", var project] => Build(project, Path.Combine(project, "store")),
+    ["build", "--project", var project, "--out", var store] => Build(project, store),
     ["search", "--project", var project, .. var options] when options.Length > 0 => Search(project, options),
     _ => UsageError(),
 };
@@ -49,6 +57,25 @@ int Generate(string project, int seed)
     File.WriteAllBytes(Path.Combine(generated, "process.json"), ProcessJsonWriter.Write(process));
     File.WriteAllBytes(Path.Combine(generated, "ground-truth.md"), GroundTruthReport.Write(process));
     Console.Error.WriteLine($"adatrace: {process.Nodes.Count} synthetic nodes, {process.Edges.Count} edges, {process.Planted.Count} planted defects (seed {seed}) -> {generated}");
+    return 0;
+}
+
+int Build(string project, string store)
+{
+    var generated = Path.Combine(project, "generated");
+    string[] inputs = ["code.graph.json", "trace.json", "process.json", "summaries.json", "embeddings.json"];
+    if (Missing(inputs.Select(f => Path.Combine(generated, f)).ToArray())) return 2;
+    if (Directory.Exists(store) || File.Exists(store))
+    {
+        Console.Error.WriteLine($"adatrace: {store} exists; remove it first (a build always starts from an empty store)");
+        return 2;
+    }
+
+    var graph = GraphSet.Load(generated);
+    using var db = RelateDatabase.Open(store);
+    var result = StoreBuilder.Build(graph, db);
+    Console.Error.WriteLine($"adatrace: {result.Nodes:N0} nodes, {result.Edges:N0} relationships in {result.Elapsed.TotalSeconds:F1}s -> {store}");
+    foreach (var (label, count) in result.NodesByLabel.OrderBy(x => x.Key, StringComparer.Ordinal)) Console.Error.WriteLine($"  {label,-14} {count,6:N0}");
     return 0;
 }
 

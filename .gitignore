@@ -23,3 +23,6 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
+
+# Relate stores built by adatrace build (rebuilt in seconds from the committed generated/ files).
+data/*/store/

@@ -21,3 +21,6 @@ data/tokeneer/** -text
 # The embedding model: third-party bytes, pinned by sha256 (models/*/README.md).
 models/** -text
 models/**/*.onnx binary
+
+# The local NuGet feed: third-party package, pinned by sha256 (packages/README.md).
+packages/*.nupkg binary

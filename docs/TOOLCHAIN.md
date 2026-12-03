@@ -16,6 +16,7 @@ As of 2026-11-17.
 | xunit.v3 | 4.0.3 | `Directory.Packages.props` | |
 | JsonSchema.Net | 9.6.0 | `Directory.Packages.props` | MIT. Validates ada-astgen output against `docs/schema` (tests, Debug builds). Pulls JsonPointer.Net 7.0.4 (lock file) |
 | PdfPig | 0.1.16 | `Directory.Packages.props` | Apache-2.0, pure .NET, no dependencies on net8.0+. Reads the Tokeneer PDFs (requirements, tests, fault log) in `src/AdaTrace.Spec` |
+| Relate.Net | 1.5.0 | `Directory.Packages.props`; local feed `packages/` (`nuget.config`) | Apache-2.0. The embedded graph database (`src/AdaTrace.Store`). From the relatedb/relate v1.5.0 release, sha256 in `packages/README.md`: nuget.org has only a Windows-only preview ([relatedb/relate#1176](https://github.com/relatedb/relate/issues/1176)). Native libraries for win-x64, linux-x64/arm64, osx-x64/arm64 |
 | Microsoft.ML.OnnxRuntime | 1.32.0 | `Directory.Packages.props` | MIT. Runs the embedding model on the CPU (`src/AdaTrace.Search`). Native libraries for win-x64/arm64, linux-x64/arm64 and osx-arm64; none for Intel macOS, where search is unavailable |
 | Microsoft.ML.Tokenizers | 3.0.0 | `Directory.Packages.props` | MIT. WordPiece tokenizer for the embedding model |
 | Embedding model | bge-small-en-v1.5 int8 | `models/bge-small-en-v1.5` (committed, sha256 checked on load) | MIT. Revisions and hashes in its README; output format `docs/schema/embeddings-v1.md` |

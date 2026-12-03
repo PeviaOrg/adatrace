@@ -21,6 +21,7 @@
     <Project Path="src/AdaTrace.Spec/AdaTrace.Spec.csproj" />
     <Project Path="src/AdaTrace.Generate/AdaTrace.Generate.csproj" />
     <Project Path="src/AdaTrace.Search/AdaTrace.Search.csproj" />
+    <Project Path="src/AdaTrace.Store/AdaTrace.Store.csproj" />
     <Project Path="src/AdaTrace.Summaries/AdaTrace.Summaries.csproj" />
   </Folder>
   <Folder Name="/tests/">

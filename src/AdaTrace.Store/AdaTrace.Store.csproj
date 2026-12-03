@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- adatrace build (docs/store.md): the code graph, trace graph, process layer, AI summaries and embeddings, loaded
+       into one Relate store with id constraints, a vector index and a full-text index. -->
+  <PropertyGroup>
+    <RootNamespace>AdaTrace.Store</RootNamespace>
+    <Version>0.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Relate.Net" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AdaTrace.Search\AdaTrace.Search.csproj" />
+  </ItemGroup>
+
+</Project>
