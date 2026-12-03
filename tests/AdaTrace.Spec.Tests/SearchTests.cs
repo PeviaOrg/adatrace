@@ -53,11 +53,20 @@ public sealed class SearchTests(TokeneerEmbeddings tokeneer) : IClassFixture<Tok
     public void This_machine_reproduces_the_committed_vectors()
     {
         // Queries are embedded at run time on the user's machine; they must land in the same space as the committed
-        // vectors. Every 50th text, re-embedded here, must match its committed vector almost exactly.
+        // vectors. Int8 kernels differ by CPU (AVX2, AVX-512 VNNI, NEON), so bits differ: CI measured cosine 0.998 between
+        // Windows x64 and Linux/macOS. What must hold is that every 50th text, re-embedded here, is still nearest to its
+        // own committed vector.
         var stored = tokeneer.Committed.Items.ToDictionary(e => e.Id);
+        var index = new VectorIndex(tokeneer.Committed);
         var sample = tokeneer.Texts.Where((_, i) => i % 50 == 0).ToList();
 
-        Assert.All(sample, t => Assert.InRange(Embedder.Similarity(tokeneer.Embedder.EmbedDocument(t.Text), stored[t.Id].Vector), 0.999f, 1.001f));
+        Assert.All(sample, t =>
+        {
+            var vector = tokeneer.Embedder.EmbedDocument(t.Text);
+            Assert.InRange(Embedder.Similarity(vector, stored[t.Id].Vector), 0.995f, 1.001f);
+            var nearest = index.Search(vector, 1).Single();
+            Assert.True(nearest.Id == t.Id || nearest.Score - Embedder.Similarity(vector, stored[t.Id].Vector) < 1e-6f, $"{t.Id}: nearest is {nearest.Id}");
+        });
     }
 
     [Fact]
