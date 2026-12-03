@@ -17,3 +17,7 @@ tests/** linguist-documentation
 
 # Third-party data is kept byte for byte (Tokeneer sources use CRLF; hashes and positions must match upstream).
 data/tokeneer/** -text
+
+# The embedding model: third-party bytes, pinned by sha256 (models/*/README.md).
+models/** -text
+models/**/*.onnx binary

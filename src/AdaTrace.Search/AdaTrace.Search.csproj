@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Semantic search (docs/schema/embeddings-v1.md): a small local sentence-embedding model, run with ONNX Runtime,
+       embeds summaries and document text at build time and the user's query at run time. No key, no network. -->
+  <PropertyGroup>
+    <RootNamespace>AdaTrace.Search</RootNamespace>
+    <Version>0.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <!-- The committed model travels with the build output, so every executable and test finds it next to itself. -->
+  <ItemGroup>
+    <None Include="..\..\models\bge-small-en-v1.5\model_int8.onnx;..\..\models\bge-small-en-v1.5\vocab.txt"
+          Link="models\bge-small-en-v1.5\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" />
+    <PackageReference Include="Microsoft.ML.Tokenizers" />
+  </ItemGroup>
+
+</Project>

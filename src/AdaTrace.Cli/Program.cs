@@ -1,3 +1,4 @@
+using AdaTrace.Search;
 using AdaTrace.Spec.Trace;
 using AdaTrace.Summaries;
 
@@ -7,10 +8,17 @@ using AdaTrace.Summaries;
 // adatrace summarize --project <dir> [--model <name>] [--limit <n>] [--dry-run]
 //   reads  <dir>/generated/code.graph.json and <dir>/code, and the cached <dir>/generated/summaries.json
 //   sends only new or changed units to the model (key in OPENAI_API_KEY), writes <dir>/generated/summaries.json
+// adatrace embed --project <dir>
+//   reads  <dir>/generated/{code.graph,trace,summaries}.json; embeds them with the committed local model
+//   writes <dir>/generated/embeddings.json
+// adatrace search --project <dir> [--label <label>] [--top <n>] <query...>
+//   ranks nodes by meaning against <dir>/generated/embeddings.json (candidates only, never evidence)
 // Exit codes: 0 done; 1 some summaries failed; 2 usage error or missing input.
 const string Usage = """
     usage: adatrace extract-spec --project <dir>
            adatrace summarize --project <dir> [--model <name>] [--limit <n>] [--dry-run]
+           adatrace embed --project <dir>
+           adatrace search --project <dir> [--label <label>] [--top <n>] <query...>
     """;
 const string DefaultModel = "gpt-5.5";
 
@@ -18,8 +26,55 @@ return args switch
 {
     ["extract-spec", "--project", var project] => ExtractSpec(project),
     ["summarize", "--project", var project, .. var options] => await Summarize(project, options),
+    ["embed", "--project", var project] => Embed(project),
+    ["search", "--project", var project, .. var options] when options.Length > 0 => Search(project, options),
     _ => UsageError(),
 };
+
+int Embed(string project)
+{
+    var generated = Path.Combine(project, "generated");
+    string[] inputs = ["code.graph.json", "trace.json", "summaries.json"];
+    if (Missing(inputs.Select(f => Path.Combine(generated, f)).ToArray())) return 2;
+
+    var texts = EmbeddingTexts.Build(Path.Combine(generated, inputs[0]), Path.Combine(generated, inputs[1]), Path.Combine(generated, inputs[2]));
+    using var embedder = new Embedder(EmbeddingModels.BgeSmall());
+    var set = EmbeddingWriter.Embed(texts, embedder);
+    var output = Path.Combine(generated, "embeddings.json");
+    File.WriteAllBytes(output, EmbeddingStore.Write(set));
+    Console.Error.WriteLine($"adatrace: {set.Items.Count} vectors of {set.Dimensions} from {embedder.Name} -> {output}");
+    return 0;
+}
+
+int Search(string project, string[] options)
+{
+    var labels = new List<string>();
+    var top = 10;
+    var words = new List<string>();
+    for (var i = 0; i < options.Length; i++)
+    {
+        switch (options[i])
+        {
+            case "--label" when i + 1 < options.Length: labels.Add(options[++i]); break;
+            case "--top" when i + 1 < options.Length && int.TryParse(options[i + 1], out var n) && n > 0: top = n; i++; break;
+            default: words.Add(options[i]); break;
+        }
+    }
+    var store = Path.Combine(project, "generated", "embeddings.json");
+    if (words.Count == 0) return UsageError();
+    if (Missing(store)) return 2;
+
+    var set = EmbeddingStore.Read(store);
+    using var embedder = new Embedder(EmbeddingModels.BgeSmall());
+    if (set.Model != embedder.Name)
+    {
+        Console.Error.WriteLine($"adatrace: {store} was made with {set.Model}, not {embedder.Name}; run adatrace embed");
+        return 2;
+    }
+    foreach (var hit in new VectorIndex(set).Search(embedder.EmbedQuery(string.Join(' ', words)), top, [.. labels]))
+        Console.WriteLine($"{hit.Score:F3}  {hit.Label,-13} {hit.Id}");
+    return 0;
+}
 
 int UsageError()
 {

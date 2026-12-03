@@ -16,6 +16,9 @@ As of 2026-11-17.
 | xunit.v3 | 4.0.3 | `Directory.Packages.props` | |
 | JsonSchema.Net | 9.6.0 | `Directory.Packages.props` | MIT. Validates ada-astgen output against `docs/schema` (tests, Debug builds). Pulls JsonPointer.Net 7.0.4 (lock file) |
 | PdfPig | 0.1.16 | `Directory.Packages.props` | Apache-2.0, pure .NET, no dependencies on net8.0+. Reads the Tokeneer PDFs (requirements, tests, fault log) in `src/AdaTrace.Spec` |
+| Microsoft.ML.OnnxRuntime | 1.32.0 | `Directory.Packages.props` | MIT. Runs the embedding model on the CPU (`src/AdaTrace.Search`). Native libraries for win-x64/arm64, linux-x64/arm64 and osx-arm64; none for Intel macOS, where search is unavailable |
+| Microsoft.ML.Tokenizers | 3.0.0 | `Directory.Packages.props` | MIT. WordPiece tokenizer for the embedding model |
+| Embedding model | bge-small-en-v1.5 int8 | `models/bge-small-en-v1.5` (committed, sha256 checked on load) | MIT. Revisions and hashes in its README; output format `docs/schema/embeddings-v1.md` |
 | Summary model | `gpt-5.5` | `src/AdaTrace.Cli/Program.cs` (`DefaultModel`) | OpenAI Chat Completions over plain HTTP, no SDK package. Used only by `adatrace summarize`, never by builds or tests: its output is committed (`docs/schema/summaries-v1.md`) and each summary records the model that wrote it |
 | Microsoft.NET.ILLink.Tasks | 10.0.14 | `ada-astgen/src/AdaAstgen/AdaAstgen.csproj` (`KnownILLinkPack` update) | Added by the SDK because ada-astgen sets `PublishTrimmed`. Without the pin it follows the SDK patch level (10.0.403 → 10.0.14, 10.0.404 → 10.0.15) and breaks the locked restore |
 | .NET runtime in the release | 10.0.14 | `ada-astgen/src/AdaAstgen/AdaAstgen.csproj` (`RuntimeFrameworkVersion`) | Bundled into the self-contained executables, so the release doesn't depend on which SDK built it |

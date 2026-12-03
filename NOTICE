@@ -17,6 +17,9 @@ data/tokeneer/
     the Protection Profile is not under copyright, and the SPARK 2014 code comes from AdaCore's spark2014
     repository under the GPL v3 (data/tokeneer/code/COPYING). Details and checksums: data/tokeneer/README.md.
     NSA does not endorse AdaTrace.
+models/bge-small-en-v1.5/
+    bge-small-en-v1.5 by BAAI (FlagEmbedding), MIT licence: models/bge-small-en-v1.5/LICENSE. The int8 ONNX
+    export is Xenova's (Hugging Face). Source revisions and checksums: models/bge-small-en-v1.5/README.md.
 
 Disclosure
 ----------
