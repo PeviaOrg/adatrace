@@ -44,6 +44,8 @@ public sealed class TraceBuilderTests(TokeneerTrace trace) : IClassFixture<Token
         Assert.Equal("condition", audit.Props[TraceProps.Kind]);
         Assert.Equal("41_1.pdf", audit.Props[TraceProps.Source]);
         Assert.Equal("sfr", trace.Document.Nodes.Single(n => n.Id == "req:FAU_GEN.1.2").Props[TraceProps.Kind]);
+        // Table 7's vertical column headers (rotated text) used to leak into this requirement's text.
+        Assert.EndsWith("as listed in table 7.", (string)trace.Document.Nodes.Single(n => n.Id == "req:FMT_MOF.1.1").Props[TraceProps.Text], StringComparison.Ordinal);
         Assert.Contains(Edges(TraceEdgeTypes.PartOf), e => e.From == "req:ScGainInitial.Ass.ValidStart" && e.To == "req:ScGainInitial");
     }
 

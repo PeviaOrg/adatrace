@@ -52,10 +52,14 @@ public static class PdfText
     private static (long Height, string Text) RunningKey(RawLine line) =>
         ((long)Math.Round(line.Bottom / 3), new string(line.Text.Select(c => char.IsDigit(c) ? '#' : c).ToArray()));
 
-    /// <summary>Words grouped into lines by baseline, top to bottom, each line's words left to right.</summary>
+    /// <summary>
+    /// Words grouped into lines by baseline, top to bottom, each line's words left to right. Rotated text (vertical
+    /// table headers in the Protection Profile) is dropped: it isn't prose, and its glyph positions round
+    /// differently from one platform to another, which made the output OS-dependent.
+    /// </summary>
     private static List<RawLine> RawLines(Page page) =>
         page.GetWords()
-            .Where(w => !string.IsNullOrWhiteSpace(w.Text))
+            .Where(w => !string.IsNullOrWhiteSpace(w.Text) && w.TextOrientation == TextOrientation.Horizontal)
             .GroupBy(w => Math.Round(w.BoundingBox.Bottom / 2.5))
             .OrderByDescending(g => g.Key)
             .Select(g =>
