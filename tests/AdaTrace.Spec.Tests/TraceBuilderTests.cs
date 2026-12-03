@@ -125,6 +125,18 @@ public sealed class TraceBuilderTests(TokeneerTrace trace) : IClassFixture<Token
         // data/tokeneer/generated/trace.json must be what the extractor produces from the committed documents.
         var committed = File.ReadAllBytes(Path.Combine(RepoPaths.Root, "data", "tokeneer", "generated", "trace.json"));
         Assert.True(committed.AsSpan().SequenceEqual(trace.Json),
-            "Regenerate: dotnet run --project src/AdaTrace.Cli -- extract-spec --project data/tokeneer");
+            FirstDifference(committed, trace.Json) + "\nRegenerate: dotnet run --project src/AdaTrace.Cli -- extract-spec --project data/tokeneer");
+    }
+
+    private static string FirstDifference(byte[] committed, byte[] built)
+    {
+        var a = System.Text.Encoding.UTF8.GetString(committed).Split('\n');
+        var b = System.Text.Encoding.UTF8.GetString(built).Split('\n');
+        for (var i = 0; i < Math.Max(a.Length, b.Length); i++)
+        {
+            var (x, y) = (i < a.Length ? a[i] : "(end)", i < b.Length ? b[i] : "(end)");
+            if (x != y) return $"line {i + 1} differs ({a.Length} vs {b.Length} lines)\ncommitted: {x[..Math.Min(400, x.Length)]}\nbuilt:     {y[..Math.Min(400, y.Length)]}";
+        }
+        return "identical lines";
     }
 }
