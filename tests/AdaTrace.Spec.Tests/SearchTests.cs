@@ -103,11 +103,16 @@ public sealed class SearchTests(TokeneerEmbeddings tokeneer) : IClassFixture<Tok
     {
         // The planted near-duplicates (ground-truth.md): S1 is untriaged, S2 mentions the code, fault 15 is Tokeneer's.
         var text = tokeneer.Texts.Single(t => t.Id == "fault:S1").Text;
-        var hits = new VectorIndex(tokeneer.Committed).Search(tokeneer.Embedder.EmbedQuery(text), 6, "ProblemReport")
-            .Select(h => h.Id).Where(id => id != "fault:S1").ToList();
+        var hits = new VectorIndex(tokeneer.Committed).Search(tokeneer.Embedder.EmbedQuery(text), 100, "ProblemReport")
+            .Where(h => h.Id != "fault:S1").ToList();
 
-        Assert.Equal("fault:S2", hits[0]);
-        Assert.DoesNotContain("fault:15", hits);
+        // S2 stands out; fault 15 (titled only by a subprogram name) is lost in a pack of unrelated faults scoring
+        // 0.55-0.60, whose order shifts by CPU (measured 5th on CI, 6th on Windows x64). So: several unrelated
+        // faults outrank it, and it trails S2 clearly.
+        Assert.Equal("fault:S2", hits[0].Id);
+        var fault15 = hits.FindIndex(h => h.Id == "fault:15");
+        Assert.True(fault15 >= 4, $"fault:15 ranked {fault15}");
+        Assert.True(hits[0].Score - hits[fault15].Score > 0.1f);
 
         using var process = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(TokeneerEmbeddings.Generated, "process.json")));
         using var trace = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(TokeneerEmbeddings.Generated, "trace.json")));
