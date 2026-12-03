@@ -9,6 +9,7 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="JsonSchema.Net" />
+    <PackageReference Include="ModelContextProtocol" />
     <Using Include="Xunit" />
   </ItemGroup>
 

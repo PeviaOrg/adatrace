@@ -167,7 +167,8 @@ public sealed class TraceTools(RelateConnection conn, Embedder embedder)
 
     /// <summary>
     /// Common Criteria ADV_TDS classes from the graph: SFR-enforcing packages trace to an SFR; SFR-supporting ones are
-    /// called by enforcing code; the rest are non-interfering. Also data flows into enforcing state from non-interfering state.
+    /// called by enforcing code, directly or through other calls; the rest are non-interfering. A computed first cut for an
+    /// evaluator to review, not a verdict. Also data flows into enforcing state from non-interfering state.
     /// </summary>
     public PackageClasses ClassifyPackages()
     {
@@ -175,7 +176,7 @@ public sealed class TraceTools(RelateConnection conn, Embedder embedder)
         var enforcing = SfrEnforcingPackages();
         var supporting = Ids("""
             UNWIND $packages AS pid
-            MATCH (:Package {id: pid})-[:CONTAINS]->(:Subprogram)-[:CALLS]->(:Subprogram)<-[:CONTAINS]-(q:Package)
+            MATCH (:Package {id: pid})-[:CONTAINS]->(:Subprogram)-[:CALLS*1..12]->(:Subprogram)<-[:CONTAINS]-(q:Package)
             RETURN DISTINCT q.id
             """, new { packages = enforcing.ToList() }).Where(q => !enforcing.Contains(q)).ToHashSet();
         var nonInterfering = all.Where(p => !enforcing.Contains(p) && !supporting.Contains(p)).ToHashSet();

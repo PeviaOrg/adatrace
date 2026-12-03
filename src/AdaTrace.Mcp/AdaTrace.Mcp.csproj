@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- adatrace-mcp: the AdaTrace tools over MCP (stdio), for Claude Code, Claude Desktop or any MCP client.
+       Builds the project's Relate store on first use, then opens it read-only. docs/tools.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>adatrace-mcp</AssemblyName>
+    <RootNamespace>AdaTrace.Mcp</RootNamespace>
+    <Version>0.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AdaTrace.Tools\AdaTrace.Tools.csproj" />
+  </ItemGroup>
+
+</Project>

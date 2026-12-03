@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "adatrace": {
+      "command": "dotnet",
+      "args": ["run", "--project", "src/AdaTrace.Mcp", "--configuration", "Release", "--", "--project", "data/tokeneer"]
+    }
+  }
+}
