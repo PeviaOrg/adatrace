@@ -7,6 +7,7 @@ requirements, formal specification, design, tests, fault log and development his
 by following relationships. Every answer can be checked: it is a path through the graph, not an opinion.
 
 Built for the [Relate by Neo4j Hackathon](https://relate.devpost.com/). Licence: Apache-2.0.
+**[Watch the 2-minute demo](https://youtu.be/zDWLuHhTiOg).**
 
 ## The problem
 
