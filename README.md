@@ -149,8 +149,10 @@ Not planted, found in Tokeneer as published:
 
 ## How Relate is used
 
-The whole store is one embedded Relate database, built from the committed data in about two seconds and opened
-read-only when queried, so no query can change the evidence.
+**Relate mode: directory.** The whole store is one embedded Relate database kept as a directory,
+`data/tokeneer/store/`, opened in-process through Relate.Net. It is built from the committed data in about two
+seconds on first run (and rebuilt if that data changes), then opened read-only when queried, so no query can
+change the evidence. The directory isn't committed; it's rebuilt from `data/tokeneer/generated/`.
 
 | Relate capability | Used for |
 |---|---|
