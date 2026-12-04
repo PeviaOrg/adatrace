@@ -208,7 +208,8 @@ summaries and search scores help find things, and no tool decides anything from 
     (`summaries.json`), so running AdaTrace needs no API key. They help search, never verdicts.
   - **Any MCP client** (e.g. Claude Code) can act as the agent over `adatrace-mcp`; it's optional.
 - **AI tools used to build it**: **Claude Code** (Anthropic's Claude Opus models) wrote most of the code, tests and
-  documentation, working to the author's design, decisions and review.
+  documentation, working to the author's design, decisions and review. The demo video's narration is the author's
+  own voice, cloned with ElevenLabs.
 
 Third-party material and its licences: [NOTICE](NOTICE).
 
