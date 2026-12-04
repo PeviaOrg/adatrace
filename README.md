@@ -154,6 +154,10 @@ the repo: **`data/tokeneer/store/`** (9 MB). It is opened in-process through Rel
 can change the evidence. It records a hash of the data it was built from (`data/tokeneer/generated/`): if that
 data changes, or the store can't be opened on some machine, it is rebuilt from it in about two seconds.
 
+**Why directory mode:** certification evidence has to persist and be the same for everyone who checks it. A
+store committed in the repo lets a clone query exactly the graph described here, at once; in-memory data would
+vanish when the program stops.
+
 | Relate capability | Used for |
 |---|---|
 | Labelled property graph, 16 labels and 17 relationship types | code, requirements, spec, design, tests, faults and process in one model, joined by id |
