@@ -212,6 +212,20 @@ summaries and search scores help find things, and no tool decides anything from 
 
 Third-party material and its licences: [NOTICE](NOTICE).
 
+## Next: drift over time
+
+Code and documents drift apart, and today AdaTrace sees whether a link exists, not whether it is still current.
+The model is ready for the missing dimension, time. This is future work, not built:
+
+- **Real version history.** Load the git log, with documents versioned beside the code, so every link has dates
+  on both ends. Then the graph can flag *suspect links*: a requirement or design unit changed after the code that
+  traces to it was last touched, or code changed after the tests that verify it last ran.
+- **Merges as evidence.** `Merge → INCLUDES → Commit` and `Merge → APPROVED_BY → Person` make approvals and CI
+  results part of the graph, so the review checks run on real approvals.
+- **Root causes.** A broken trace link can be pinned to the commit that broke it, such as the rename behind 19 of
+  Tokeneer's broken links.
+- **Evidence as of a version.** "Was the evidence complete at release 1.2?" is the question an audit asks.
+
 ## Limits
 
 - The process layer (commits, reviews, tools, test runs, two problem reports) is synthetic; the rest is

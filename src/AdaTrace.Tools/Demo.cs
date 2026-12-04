@@ -53,7 +53,7 @@ public sealed class Demo(TraceTools tools, IReadOnlyList<PlantedDefect> planted,
         Verdict("Commit impact", impact.Modified.SequenceEqual(expected["subprograms"])
                                  && impact.Requirements.SequenceEqual(expected["requirements"])
                                  && impact.TestsToRerun.SequenceEqual(expected["tests"]),
-            $"{expected["requirements"].Count} requirements and {expected["tests"].Count} system tests, as planted");
+            $"{expected["requirements"].Count} requirements and {expected["tests"].Count} system tests");
     }
 
     private void StaleReview(IReadOnlyDictionary<string, IReadOnlyList<string>> expected)
