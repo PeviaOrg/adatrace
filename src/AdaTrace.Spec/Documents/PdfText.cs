@@ -1,5 +1,6 @@
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.Content;
+using UglyToad.PdfPig.DocumentLayoutAnalysis.WordExtractor;
 
 namespace AdaTrace.Spec.Documents;
 
@@ -53,12 +54,14 @@ public static class PdfText
         ((long)Math.Round(line.Bottom / 3), new string(line.Text.Select(c => char.IsDigit(c) ? '#' : c).ToArray()));
 
     /// <summary>
-    /// Words grouped into lines by baseline, top to bottom, each line's words left to right. Rotated text (vertical
-    /// table headers in the Protection Profile) is dropped: it isn't prose, and its glyph positions round
-    /// differently from one platform to another, which made the output OS-dependent.
+    /// Words grouped into lines by baseline, top to bottom, each line's words left to right. Words come from PdfPig's
+    /// nearest-neighbour extractor, which joins letters by position: the default one also splits at font changes, and
+    /// the Protection Profile's italic assignments often switch back to upright a letter early ("t" italic, "o," upright).
+    /// Rotated text (vertical table headers in the Protection Profile) is dropped: it isn't prose, and its glyph
+    /// positions round differently from one platform to another, which made the output OS-dependent.
     /// </summary>
     private static List<RawLine> RawLines(Page page) =>
-        page.GetWords()
+        page.GetWords(NearestNeighbourWordExtractor.Instance)
             .Where(w => !string.IsNullOrWhiteSpace(w.Text) && w.TextOrientation == TextOrientation.Horizontal)
             .GroupBy(w => Math.Round(w.BoundingBox.Bottom / 2.5))
             .OrderByDescending(g => g.Key)

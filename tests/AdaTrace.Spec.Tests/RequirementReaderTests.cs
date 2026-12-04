@@ -77,4 +77,33 @@ public sealed class RequirementReaderTests
         // error, the TSF shall ..."). Every element says what the TSF shall do.
         Assert.All(byId.Values, r => Assert.Contains("TSF shall", r.Text));
     }
+
+    [Fact]
+    public void Sfr_words_stay_whole_where_the_font_changes_inside_them()
+    {
+        var byId = Sfrs.Value.ToDictionary(r => r.Id);
+
+        // The Protection Profile sets assignments in italics, and often switches back to upright one letter early:
+        // "t" italic, "o," upright. Words are built from letter positions, not font runs.
+        Assert.Equal("The TSF shall ensure that any previous information content of a resource is made unavailable upon the " +
+                     "[selection: allocation of the resource to, deallocation of the resource from] all objects.", byId["FDP_RIP.2.1"].Text);
+        Assert.Equal("The TSF shall explicitly deny access of subjects to objects based on the [assignment: rules, based on security " +
+                     "attributes, that explicitly deny access of subjects to objects as specified by ST writer].", byId["FDP_ACF.1.4"].Text);
+        Assert.EndsWith("[assignment: list of identified entities].", byId["FPT_RPL.1.1"].Text, StringComparison.Ordinal);
+        Assert.All(byId.Values, r => Assert.DoesNotMatch(@"\b[a-z]{2,} [a-z]\]", r.Text)); // "event s]", "origi n]"
+    }
+
+    [Fact]
+    public void Sfr_text_ends_with_its_sentence_at_a_page_break_and_closes_up_dropped_footnote_marks()
+    {
+        var byId = Sfrs.Value.ToDictionary(r => r.Id);
+
+        // FCS_CKM.1.1 ends at the foot of a page, after two footnote marks; the next page starts with a table.
+        Assert.Equal("The TSF shall generate cryptographic keys in accordance with a specified cryptographic key generation algorithm " +
+                     "[assignment: from list in table 5 and specified cryptographic key sizes [assignment: from table 6 that meet the " +
+                     "following: FIPS 140-2 Level 3 and the X.509 Certificate Policy.", byId["FCS_CKM.1.1"].Text);
+        Assert.All(byId.Values, r => Assert.DoesNotMatch(@" [.,;:\])]", r.Text));
+        // A compound broken across lines is joined again.
+        Assert.Contains("encryption-with-key-exchange-keys-for-symmetric-keys", byId["FCS_CKM.2.1"].Text, StringComparison.Ordinal);
+    }
 }

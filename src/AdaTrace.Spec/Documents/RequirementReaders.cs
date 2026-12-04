@@ -71,10 +71,22 @@ public static partial class SrsReader
     private static bool EndsCondition(string line) =>
         ConditionId().IsMatch(line) || GroupHeadings.Contains(line) || SectionHeading().IsMatch(line);
 
-    /// <summary>Lines of one text joined with single spaces; bullet glyphs, which don't survive PDF extraction, dropped.</summary>
+    /// <summary>
+    /// Lines of one text joined with single spaces; bullet glyphs, which don't survive PDF extraction, dropped; no
+    /// space before closing punctuation (left where a dropped superscript footnote mark sat, as in "Policy 13."), and
+    /// none after a line that ends in a hyphen, where a compound was broken ("key-exchange-keys-" / "for-symmetric-keys").
+    /// </summary>
     internal static string Join(IEnumerable<string> lines) =>
-        string.Join(' ', string.Join(' ', lines).Replace('�', ' ').Replace('•', ' ').Replace('', ' ')
-            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        HyphenBreak().Replace(SpaceBeforeClosing().Replace(
+            string.Join(' ', string.Join(' ', lines).Replace('�', ' ').Replace('•', ' ').Replace('', ' ')
+                .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)),
+            "$1"), "$1-");
+
+    [GeneratedRegex(@" ([.,;:\])])")]
+    private static partial Regex SpaceBeforeClosing();
+
+    [GeneratedRegex(@"(\p{L})- (?=\p{L})")]
+    private static partial Regex HyphenBreak();
 
     [GeneratedRegex(@"^(Sc[A-Za-z]+)\.([A-Za-z]+)\.[A-Za-z0-9_]+$")]
     private static partial Regex ConditionId();
@@ -86,7 +98,8 @@ public static partial class SrsReader
 /// <summary>
 /// Tokeneer's Protection Profile (31_2): security functional requirement elements, each an id line
 /// (<c>FAU_GEN.1.2</c>) followed by one paragraph, "The TSF shall ...". The paragraph ends at a paragraph break,
-/// "Application Notes", the next id or a heading; tables that follow an element are not part of it.
+/// "Application Notes", the next id or a heading, or at a page break after a full stop; tables that follow an
+/// element are not part of it.
 /// </summary>
 public static partial class ProtectionProfileReader
 {
@@ -105,6 +118,9 @@ public static partial class ProtectionProfileReader
                 var text = lines[j].Text.Trim();
                 if (ElementId().IsMatch(text) || text.StartsWith("Application Notes", StringComparison.Ordinal) || Heading().IsMatch(text)) break;
                 if (body.Count > 0 && lines[j].StartsParagraph && lines[j].Page == lines[j - 1].Page) break;
+                // An element is one sentence: if it ended at the foot of the page, what the next page starts with
+                // (FCS_CKM.1.1: a table of algorithms) is not part of it.
+                if (body.Count > 0 && lines[j].Page != lines[j - 1].Page && body[^1].EndsWith('.')) break;
                 body.Add(text);
             }
             result.Add(new RequirementText(id, SrsReader.Join(body)));

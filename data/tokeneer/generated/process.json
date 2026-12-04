@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "tool": { "name": "adatrace-generate", "version": "0.1.0" },
   "note": "Synthetic process data: every node is invented (synthetic: true) and joins the real code and trace graphs.",
-  "input": { "seed": 42, "codeGraph": "132e4af0c17ac4603cacb2208a1614e526e01812a586296e7fa6937011142f69", "traceGraph": "d36bef36be6b5606c52c4c86f143abf33995381e75638879502f5fc0d65f0a3c" },
+  "input": { "seed": 42, "codeGraph": "132e4af0c17ac4603cacb2208a1614e526e01812a586296e7fa6937011142f69", "traceGraph": "65767af2fe97dd77b54005fe9af86ad99ca9afd2aab32174016f6f39deadd869" },
   "nodes": [
     { "id": "commit:014928e83f6f04e5b08ff987c330081ca8fef989", "label": "Commit", "props": { "date": "2003-03-21", "message": "Update LatchAPI", "sha": "014928e83f6f04e5b08ff987c330081ca8fef989", "synthetic": true } },
     { "id": "commit:017ead058dc5d0b1fc199a6ca5ec82213fe1c642", "label": "Commit", "props": { "date": "2003-04-01", "message": "Update ConfigData", "sha": "017ead058dc5d0b1fc199a6ca5ec82213fe1c642", "synthetic": true } },
