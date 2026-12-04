@@ -14,7 +14,7 @@ public static class ToolText
 
     public static void Write(TextWriter w, Overview o)
     {
-        Wrap(w, o.About, "");
+        Wrap(w, o.About.ReplaceLineEndings(" "), "");
         w.WriteLine();
         w.WriteLine($"Nodes ({o.Nodes.Sum(n => n.Count):N0}) and relationships ({o.Relationships:N0}):");
         foreach (var n in o.Nodes) w.WriteLine($"  {n.Label,-14} {n.Count,6:N0}");
