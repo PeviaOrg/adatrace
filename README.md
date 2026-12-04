@@ -60,8 +60,8 @@ cd adatrace
 dotnet run --project src/AdaTrace.Cli -- demo
 ```
 
-The first run compiles the project (about a minute) and builds the Relate store from the committed data (about
-two seconds). The demo then asks the question behind each of five defects planted in the data, prints the graph
+The first run compiles the project (about a minute), then opens the committed Relate store,
+`data/tokeneer/store/`. The demo then asks the question behind each of five defects planted in the data, prints the graph
 path and the answer, checks the answer against the ground truth, and shows what the same queries find in the real
 data. It ends with `Result: 5 of 5 planted defects found exactly` (and exits with 0).
 
@@ -149,10 +149,10 @@ Not planted, found in Tokeneer as published:
 
 ## How Relate is used
 
-**Relate mode: directory.** The whole store is one embedded Relate database kept as a directory,
-`data/tokeneer/store/`, opened in-process through Relate.Net. It is built from the committed data in about two
-seconds on first run (and rebuilt if that data changes), then opened read-only when queried, so no query can
-change the evidence. The directory isn't committed; it's rebuilt from `data/tokeneer/generated/`.
+**Relate mode: directory.** The whole graph is one embedded Relate database kept as a directory and committed in
+the repo: **`data/tokeneer/store/`** (9 MB). It is opened in-process through Relate.Net, read-only, so no query
+can change the evidence. It records a hash of the data it was built from (`data/tokeneer/generated/`): if that
+data changes, or the store can't be opened on some machine, it is rebuilt from it in about two seconds.
 
 | Relate capability | Used for |
 |---|---|

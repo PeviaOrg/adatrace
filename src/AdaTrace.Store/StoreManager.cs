@@ -4,42 +4,64 @@ using Relate.Net;
 namespace AdaTrace.Store;
 
 /// <summary>
-/// Keeps a project's store in step with its committed generated/ files: the store records the hash of the inputs it
-/// was built from, and is rebuilt when they change or it is missing. Only a folder that is a Relate store (it has a
-/// .relate directory) is ever deleted.
+/// Keeps a project's store in step with its committed generated/ files. The store is committed too, so a clone can
+/// query it at once: it records the hash of the inputs it was built from, and is rebuilt when they change, when it
+/// is missing, or when it can't be opened on this machine. Only a folder that is a Relate store (it has a .relate
+/// directory) is ever deleted.
 /// </summary>
 public static class StoreManager
 {
-    private const string InputsFile = "adatrace-inputs.sha256";
+    public const string InputsFile = "adatrace-inputs.sha256";
     private static readonly string[] Inputs = ["code.graph.json", "trace.json", "process.json", "summaries.json", "embeddings.json"];
 
-    /// <summary>Builds the store if needed and opens it read-only. Returns whether a build happened.</summary>
+    /// <summary>Whether the project's store exists and was built from its current generated/ files.</summary>
+    public static bool IsCurrent(string project)
+    {
+        var marker = Path.Combine(project, "store", InputsFile);
+        return File.Exists(marker) && File.ReadAllText(marker).Trim() == InputsHash(Path.Combine(project, "generated"));
+    }
+
+    /// <summary>Opens the store read-only, building it first if needed. Returns whether a build happened.</summary>
     public static (RelateDatabase Db, bool Built) OpenCurrent(string project, Action<string>? log = null)
     {
-        var generated = Path.Combine(project, "generated");
         var store = Path.Combine(project, "store");
-        var hash = InputsHash(generated);
-        var marker = Path.Combine(store, InputsFile);
-
-        var current = File.Exists(marker) && File.ReadAllText(marker).Trim() == hash;
-        if (!current)
+        if (IsCurrent(project))
         {
-            if (Directory.Exists(store))
+            try
             {
-                if (!Directory.Exists(Path.Combine(store, ".relate")))
-                    throw new IOException($"{store} exists but is not a Relate store; not touching it");
-                log?.Invoke($"store is out of date; rebuilding {store}");
-                Directory.Delete(store, recursive: true);
+                return (RelateDatabase.OpenReadOnly(store), false);
             }
-            var graph = GraphSet.Load(generated);
-            using (var db = RelateDatabase.Open(store))
+            catch (RelateException e)
             {
-                var result = StoreBuilder.Build(graph, db);
-                log?.Invoke($"built {store}: {result.Nodes:N0} nodes, {result.Edges:N0} relationships in {result.Elapsed.TotalSeconds:F1}s");
+                log?.Invoke($"store can't be opened here ({e.Message}); rebuilding {store}");
             }
-            File.WriteAllText(marker, hash + "\n");
         }
-        return (RelateDatabase.OpenReadOnly(store), !current);
+        else if (Directory.Exists(store))
+        {
+            log?.Invoke($"store is out of date; rebuilding {store}");
+        }
+
+        Build(project, store, log);
+        return (RelateDatabase.OpenReadOnly(store), true);
+    }
+
+    private static void Build(string project, string store, Action<string>? log)
+    {
+        if (Directory.Exists(store))
+        {
+            if (!Directory.Exists(Path.Combine(store, ".relate")))
+                throw new IOException($"{store} exists but is not a Relate store; not touching it");
+            Directory.Delete(store, recursive: true);
+        }
+        var generated = Path.Combine(project, "generated");
+        var hash = InputsHash(generated);
+        var graph = GraphSet.Load(generated);
+        using (var db = RelateDatabase.Open(store))
+        {
+            var result = StoreBuilder.Build(graph, db);
+            log?.Invoke($"built {store}: {result.Nodes:N0} nodes, {result.Edges:N0} relationships in {result.Elapsed.TotalSeconds:F1}s");
+        }
+        File.WriteAllText(Path.Combine(store, InputsFile), hash + "\n");
     }
 
     private static string InputsHash(string generated)

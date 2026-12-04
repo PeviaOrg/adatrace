@@ -24,5 +24,6 @@ __pycache__/
 .idea/
 .vscode/
 
-# Relate stores built by adatrace build (rebuilt in seconds from the committed generated/ files).
-data/*/store/
+# The Relate store data/<project>/store/ is committed (docs/store.md); only the empty marker a writer leaves is not.
+data/*/store/.relate.writer
+data/*/store/wal/.relate.writer

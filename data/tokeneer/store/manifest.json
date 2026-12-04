@@ -1,0 +1,574 @@
+{
+  "format_version": 5,
+  "next_node_id": 2815,
+  "next_rel_id": 8817,
+  "checkpoint_lsn": 71,
+  "commit_ts": 71,
+  "node_parts": [
+    {
+      "path": "nodes/0-262144-1dfce830f29f1fe05af9ff5a6391fa5e.parquet",
+      "id_lo": 0,
+      "id_hi": 262144,
+      "rows": 2815,
+      "bytes": 9237969
+    }
+  ],
+  "rel_parts": [
+    {
+      "path": "relationships/0-262144-0ab76d0ae2e2c6a1abfafd1283cb6f3f.parquet",
+      "id_lo": 0,
+      "id_hi": 262144,
+      "rows": 8817,
+      "bytes": 141552
+    }
+  ],
+  "bytes_per_node": 3281.694138543517,
+  "bytes_per_rel": 16.054440285811502,
+  "codec": "parquet",
+  "indexes": [
+    {
+      "name": "BrokenTrace_id",
+      "label": "BrokenTrace",
+      "property": "id#RANGE#BrokenTrace_id"
+    },
+    {
+      "name": "Commit_id",
+      "label": "Commit",
+      "property": "id#RANGE#Commit_id"
+    },
+    {
+      "name": "DesignUnit_id",
+      "label": "DesignUnit",
+      "property": "id#RANGE#DesignUnit_id"
+    },
+    {
+      "name": "File_id",
+      "label": "File",
+      "property": "id#RANGE#File_id"
+    },
+    {
+      "name": "Package_id",
+      "label": "Package",
+      "property": "id#RANGE#Package_id"
+    },
+    {
+      "name": "Parameter_id",
+      "label": "Parameter",
+      "property": "id#RANGE#Parameter_id"
+    },
+    {
+      "name": "Person_id",
+      "label": "Person",
+      "property": "id#RANGE#Person_id"
+    },
+    {
+      "name": "ProblemReport_id",
+      "label": "ProblemReport",
+      "property": "id#RANGE#ProblemReport_id"
+    },
+    {
+      "name": "Requirement_id",
+      "label": "Requirement",
+      "property": "id#RANGE#Requirement_id"
+    },
+    {
+      "name": "Review_id",
+      "label": "Review",
+      "property": "id#RANGE#Review_id"
+    },
+    {
+      "name": "SpecUnit_id",
+      "label": "SpecUnit",
+      "property": "id#RANGE#SpecUnit_id"
+    },
+    {
+      "name": "Subprogram_id",
+      "label": "Subprogram",
+      "property": "id#RANGE#Subprogram_id"
+    },
+    {
+      "name": "SystemTest_id",
+      "label": "SystemTest",
+      "property": "id#RANGE#SystemTest_id"
+    },
+    {
+      "name": "TestRun_id",
+      "label": "TestRun",
+      "property": "id#RANGE#TestRun_id"
+    },
+    {
+      "name": "Tool_id",
+      "label": "Tool",
+      "property": "id#RANGE#Tool_id"
+    },
+    {
+      "name": "Variable_id",
+      "label": "Variable",
+      "property": "id#RANGE#Variable_id"
+    },
+    {
+      "name": "searchable_embedding",
+      "label": "Searchable",
+      "property": "embedding#VECTOR#searchable_embedding"
+    },
+    {
+      "name": "searchable_text",
+      "label": "Searchable",
+      "property": "searchText#FULLTEXT#searchable_text"
+    }
+  ],
+  "constraints": [
+    {
+      "name": "BrokenTrace_id",
+      "relationship": false,
+      "label": "BrokenTrace",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "Commit_id",
+      "relationship": false,
+      "label": "Commit",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "DesignUnit_id",
+      "relationship": false,
+      "label": "DesignUnit",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "File_id",
+      "relationship": false,
+      "label": "File",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "Package_id",
+      "relationship": false,
+      "label": "Package",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "Parameter_id",
+      "relationship": false,
+      "label": "Parameter",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "Person_id",
+      "relationship": false,
+      "label": "Person",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "ProblemReport_id",
+      "relationship": false,
+      "label": "ProblemReport",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "Requirement_id",
+      "relationship": false,
+      "label": "Requirement",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "Review_id",
+      "relationship": false,
+      "label": "Review",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "SpecUnit_id",
+      "relationship": false,
+      "label": "SpecUnit",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "Subprogram_id",
+      "relationship": false,
+      "label": "Subprogram",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "SystemTest_id",
+      "relationship": false,
+      "label": "SystemTest",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "TestRun_id",
+      "relationship": false,
+      "label": "TestRun",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "Tool_id",
+      "relationship": false,
+      "label": "Tool",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "Variable_id",
+      "relationship": false,
+      "label": "Variable",
+      "properties": [
+        "id"
+      ],
+      "kind": "unique",
+      "property_type": null
+    }
+  ],
+  "theater": {
+    "databases": {
+      "neo4j": [
+        25,
+        false
+      ],
+      "system": [
+        25,
+        false
+      ],
+      "system_ontologies": [
+        25,
+        false
+      ]
+    },
+    "index_details": {
+      "BrokenTrace_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "BrokenTrace"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "Commit_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Commit"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "DesignUnit_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "DesignUnit"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "File_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "File"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "Package_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Package"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "Parameter_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Parameter"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "Person_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Person"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "ProblemReport_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "ProblemReport"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "Requirement_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Requirement"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "Review_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Review"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "SpecUnit_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "SpecUnit"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "Subprogram_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Subprogram"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "SystemTest_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "SystemTest"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "TestRun_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "TestRun"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "Tool_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Tool"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "Variable_id": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Variable"
+        ],
+        "properties": [
+          "id"
+        ],
+        "with_properties": []
+      },
+      "searchable_embedding": {
+        "kind": "Vector",
+        "relationship": false,
+        "labels": [
+          "Searchable"
+        ],
+        "properties": [
+          "embedding"
+        ],
+        "with_properties": [
+          "searchLabel"
+        ]
+      },
+      "searchable_text": {
+        "kind": "Fulltext",
+        "relationship": false,
+        "labels": [
+          "Searchable"
+        ],
+        "properties": [
+          "searchText"
+        ],
+        "with_properties": []
+      }
+    },
+    "index_options": {
+      "BrokenTrace_id": {},
+      "Commit_id": {},
+      "DesignUnit_id": {},
+      "File_id": {},
+      "Package_id": {},
+      "Parameter_id": {},
+      "Person_id": {},
+      "ProblemReport_id": {},
+      "Requirement_id": {},
+      "Review_id": {},
+      "SpecUnit_id": {},
+      "Subprogram_id": {},
+      "SystemTest_id": {},
+      "TestRun_id": {},
+      "Tool_id": {},
+      "Variable_id": {},
+      "searchable_embedding": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "vector.default_search_expansion_factor": {
+              "t": "float",
+              "v": 3.0
+            },
+            "vector.dimensions": {
+              "t": "int",
+              "v": 384
+            },
+            "vector.hnsw.ef_construction": {
+              "t": "int",
+              "v": 100
+            },
+            "vector.hnsw.m": {
+              "t": "int",
+              "v": 16
+            },
+            "vector.quantization.type": {
+              "t": "string",
+              "v": "BINARY"
+            },
+            "vector.similarity_function": {
+              "t": "string",
+              "v": "COSINE"
+            }
+          }
+        }
+      },
+      "searchable_text": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "fulltext.analyzer": {
+              "t": "string",
+              "v": "standard-no-stop-words"
+            },
+            "fulltext.eventually_consistent": {
+              "t": "bool",
+              "v": false
+            }
+          }
+        }
+      }
+    },
+    "graph_types": {},
+    "current_graph_type": {
+      "node_types": [],
+      "edge_types": [],
+      "constraints": [],
+      "drop_constraint_names": []
+    },
+    "derived_constraints": {}
+  },
+  "query_engine": "in-memory",
+  "write_engine": "local"
+}
