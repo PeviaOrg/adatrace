@@ -14,6 +14,29 @@ public sealed class TraceTools(RelateConnection conn, Embedder embedder)
     private const int MaxSample = 50;
     public const int MaxCypherRows = 200;
 
+    /// <summary>What the graph holds and the rules for reading it; given to the agent first, and printed by the CLI.</summary>
+    public const string About = """
+        AdaTrace: certification traceability for Tokeneer ID Station (SPARK Ada, Common Criteria EAL5) as one graph.
+        Real data: the code graph (Package, Subprogram, Variable, Parameter, File; CALLS, CONTAINS, READS, WRITES,
+        FLOWS_TO from SPARK contracts), requirements (Requirement: 12 SRS scenarios, 127 conditions, 78 Protection
+        Profile SFRs), the formal spec and design (SpecUnit, DesignUnit), 33 system tests (SystemTest), Tokeneer's
+        fault log (ProblemReport 1-54), TRACES_TO links from code Traceto comments through design and spec to
+        requirements, VERIFIES from tests to design units, MENTIONS from faults, and 81 broken trace links (BrokenTrace).
+        Synthetic data (synthetic: true): Person, Commit (MODIFIES subprograms), Review (REVIEWED packages), Tool,
+        TestRun (RUN_OF tests, PRODUCED_BY tools), ProblemReport S1 and S2. data/tokeneer/generated/ground-truth.md
+        lists the defects planted in the synthetic data.
+        Rules: verdicts come from graph links only. aiSummary (on code) and search results are AI-made aids for
+        finding things, never evidence. Common Criteria terms: an SFR-enforcing package has code that traces to an SFR.
+        """;
+
+    /// <summary>The layers and rules (<see cref="About"/>), with node counts per label and the relationship count.</summary>
+    public Overview Overview()
+    {
+        var nodes = conn.Query("MATCH (n) RETURN labels(n)[0] AS label, count(*) AS count ORDER BY label")
+            .Select(r => new LabelCount(r.Get<string>(0)!, r.Get<long>(1))).ToList();
+        return new Overview(About, nodes, conn.Query("MATCH ()-[r]->() RETURN count(r)").Scalar<long>());
+    }
+
     /// <summary>Nodes whose meaning is closest to the text, optionally of one label. Candidates, not evidence.</summary>
     public IReadOnlyList<SearchHit> Search(string text, string? label = null, int limit = 10)
     {
@@ -208,10 +231,10 @@ public sealed class TraceTools(RelateConnection conn, Embedder embedder)
         return new DataFlowPath(a, b, ids.Zip(ids.Skip(1), (x, y) => (x, y)).Select((s, i) => new Flow(s.x, s.y, Sorted(via[i]))).ToList());
     }
 
-    /// <summary>Any read-only Cypher query, at most <see cref="MaxCypherRows"/> rows.</summary>
-    public CypherRows Cypher(string query)
+    /// <summary>Any read-only Cypher query, with optional parameters, at most <see cref="MaxCypherRows"/> rows.</summary>
+    public CypherRows Cypher(string query, object? parameters = null)
     {
-        var result = conn.Query(query);
+        var result = conn.Query(query, parameters);
         var rows = result.Take(MaxCypherRows).Select(r => (IReadOnlyList<object?>)r.Values.Select(Plain).ToList()).ToList();
         return new CypherRows(result.Columns.ToList(), rows, result.Count > MaxCypherRows);
     }

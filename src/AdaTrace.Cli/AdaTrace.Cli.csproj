@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- adatrace command line. extract-spec: a project's documents + code graph -> trace.json (docs/schema/trace-v1.md). -->
+  <!-- adatrace command line: the pipeline (extract-spec, summarize, generate, embed, build), the tools (docs/tools.md) and the demo. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>adatrace</AssemblyName>
@@ -16,6 +16,7 @@
     <ProjectReference Include="..\AdaTrace.Search\AdaTrace.Search.csproj" />
     <ProjectReference Include="..\AdaTrace.Generate\AdaTrace.Generate.csproj" />
     <ProjectReference Include="..\AdaTrace.Store\AdaTrace.Store.csproj" />
+    <ProjectReference Include="..\AdaTrace.Tools\AdaTrace.Tools.csproj" />
   </ItemGroup>
 
 </Project>

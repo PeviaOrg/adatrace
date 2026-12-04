@@ -1,6 +1,4 @@
 using System.ComponentModel;
-using System.Text.Encodings.Web;
-using System.Text.Json;
 using AdaTrace.Search;
 using AdaTrace.Tools;
 using ModelContextProtocol.Server;
@@ -11,24 +9,17 @@ namespace AdaTrace.Mcp;
 /// <summary>The open store and the query embedder; each tool call gets its own connection.</summary>
 public sealed class ToolHost(RelateDatabase db, Embedder embedder) : IDisposable
 {
-    private static readonly JsonSerializerOptions Json = new()
-    {
-        WriteIndented = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-    };
-
     /// <summary>Runs one tool and returns its result as JSON; a bad argument becomes an error message, not a crash.</summary>
     public string Run<T>(Func<TraceTools, T> tool)
     {
         try
         {
             using var conn = db.Connect();
-            return JsonSerializer.Serialize(tool(new TraceTools(conn, embedder)), Json);
+            return ToolJson.Serialize(tool(new TraceTools(conn, embedder)));
         }
         catch (Exception e) when (e is ArgumentException or RelateException)
         {
-            return JsonSerializer.Serialize(new { error = e.Message }, Json);
+            return ToolJson.Error(e.Message);
         }
     }
 
@@ -46,26 +37,8 @@ public sealed class ToolHost(RelateDatabase db, Embedder embedder) : IDisposable
 [McpServerToolType]
 public static class AdaTraceTools
 {
-    private const string Overview = """
-        AdaTrace: certification traceability for Tokeneer ID Station (SPARK Ada, Common Criteria EAL5) as one graph.
-        Real data: the code graph (Package, Subprogram, Variable, Parameter, File; CALLS, CONTAINS, READS, WRITES,
-        FLOWS_TO from SPARK contracts), requirements (Requirement: 12 SRS scenarios, 127 conditions, 78 Protection
-        Profile SFRs), the formal spec and design (SpecUnit, DesignUnit), 33 system tests (SystemTest), Tokeneer's
-        fault log (ProblemReport 1-54), TRACES_TO links from code Traceto comments through design and spec to
-        requirements, VERIFIES from tests to design units, MENTIONS from faults, and 81 broken trace links (BrokenTrace).
-        Synthetic data (synthetic: true): Person, Commit (MODIFIES subprograms), Review (REVIEWED packages), Tool,
-        TestRun (RUN_OF tests, PRODUCED_BY tools), ProblemReport S1 and S2. data/tokeneer/generated/ground-truth.md
-        lists the defects planted in the synthetic data.
-        Rules: verdicts come from graph links only. aiSummary (on code) and search results are AI-made aids for
-        finding things, never evidence. Common Criteria terms: an SFR-enforcing package has code that traces to an SFR.
-        """;
-
     [McpServerTool(Name = "overview", ReadOnly = true), Description("What the AdaTrace graph holds (real and synthetic), node counts per label, and how to use the tools. Call this first.")]
-    public static string GetOverview(ToolHost host) => host.Run(t => new
-    {
-        about = Overview,
-        nodes = t.Cypher("MATCH (n) RETURN labels(n)[0] AS label, count(*) AS count ORDER BY label").Rows,
-    });
+    public static string GetOverview(ToolHost host) => host.Run(t => t.Overview());
 
     [McpServerTool(Name = "search", ReadOnly = true), Description("Find nodes by meaning (local embedding model). Returns candidates with a similarity score, never verdicts: confirm in the graph with the other tools.")]
     public static string Search(ToolHost host,

@@ -1,10 +1,38 @@
 # AdaTrace tools and the agent
 
-The agent is any MCP client, such as Claude Code or Claude Desktop, connected to `adatrace-mcp`, the AdaTrace MCP
-server (`src/AdaTrace.Mcp`). The server answers certification traceability questions about Tokeneer from one
-Relate graph (docs/store.md). Each tool is a few Cypher queries in `src/AdaTrace.Tools/TraceTools.cs`.
+AdaTrace answers certification traceability questions about Tokeneer from one Relate graph (docs/store.md). Each
+tool is a few Cypher queries in `src/AdaTrace.Tools/TraceTools.cs`, and there are two ways to ask:
 
-## Running it
+- **The `adatrace` command line**, with no AI involved: one command per tool, and `adatrace demo`.
+- **An agent**: any MCP client, such as Claude Code, Claude Desktop or VS Code, connected to `adatrace-mcp`, the
+  AdaTrace MCP server (`src/AdaTrace.Mcp`). The agent turns a question in plain words into tool calls and explains
+  the answers; the answers themselves are the same graph queries.
+
+## Without an AI client: the command line
+
+Only the .NET SDK is needed. From the repo root:
+
+```
+dotnet run --project src/AdaTrace.Cli -- demo
+```
+
+The demo asks the question behind each planted defect, prints the graph path that answers it and the answer, and
+checks the answer against the ground truth (exit code 0 when all five are found exactly). It then shows what the
+same queries find in the real Tokeneer data. Each tool is also a command; `--json` prints exactly what the MCP
+server returns:
+
+```
+dotnet run --project src/AdaTrace.Cli -- trace-requirement req:FDP_RIP.2.1
+dotnet run --project src/AdaTrace.Cli -- impact-of-commit 3961021
+dotnet run --project src/AdaTrace.Cli -- similar-reports "card pulled out after being refused entry"
+dotnet run --project src/AdaTrace.Cli -- cypher "MATCH (r:Requirement {kind: 'sfr'}) RETURN count(r)"
+dotnet run --project src/AdaTrace.Cli -- help
+```
+
+Commands work on `data/tokeneer` unless given `--project <dir>`, and build the store first when it's missing or
+stale, like the server does.
+
+## With an agent: the MCP server
 
 Claude Code picks the server up from `.mcp.json` in the repo root. Open the repo in Claude Code, approve the
 `adatrace` server, and ask. Any other MCP client can start it the same way:
@@ -19,6 +47,8 @@ the store **read-only**, so no tool, raw Cypher included, can change the graph. 
 API key, no network, and no database server.
 
 ## Tools
+
+MCP tool names use underscores (`trace_requirement`); the commands use hyphens (`trace-requirement`).
 
 | Tool | Question | How the graph answers it |
 |---|---|---|
@@ -40,7 +70,7 @@ API key, no network, and no database server.
 ## Ground truth
 
 `ToolTests` run every tool on a freshly built store and check each planted defect (ground-truth.md) is found by
-its tool, exactly:
+its tool, exactly; `adatrace demo` makes the same checks in front of you:
 
 | Defect | Tool | Found |
 |---|---|---|
@@ -51,15 +81,17 @@ its tool, exactly:
 | Near-duplicate reports | `similar_reports` | S2 from S1 by meaning, then real fault 15 through the code both mention |
 
 `McpServerTests` start the real server over stdio with the MCP SDK's client, on a project with no store, and
-check that it builds the store, lists the tools, answers, and refuses writes.
+check that it builds the store, lists the tools, answers, and refuses writes. `CliTests` run the demo (and check it
+reports a miss when the ground truth disagrees) and the `adatrace` command line as a process.
 
 ## Real findings on Tokeneer
 
 What the tools report on the real data, not the planted defects:
 
 - **81 broken trace links** (51 distinct targets): code and design that point at design or spec units that
-  don't exist. Many come from AdaCore's rename of `Interface` to `Interfac` (a reserved word in Ada 2005) that
-  never reached the `Traceto` comments, and a few are typos such as `CongfigData`.
+  don't exist. 19 of them point at `FD.Interfac.*` units; for 12 of those 13 targets the design has the unit as
+  `FD.Interface.*`. The code was renamed for Ada 2005, where `interface` is a reserved word, and its `Traceto`
+  comments were renamed with it, away from the design. A few are typos such as `CongfigData`.
 - **120 requirements no code reaches** through the trace chain, mostly SFRs met by the environment rather than by
   TIS code, e.g. the cryptographic key management SFRs (FCS_CKM).
 - **78 subprograms in SFR-enforcing packages with no trace link.**

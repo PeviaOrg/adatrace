@@ -4,6 +4,7 @@ using AdaTrace.Store;
 using Relate.Net;
 using AdaTrace.Spec.Trace;
 using AdaTrace.Summaries;
+using AdaTrace.Tools;
 
 // adatrace extract-spec --project <dir>
 //   reads  <dir>/docs (the project's documents) and <dir>/generated/code.graph.json (ada-graph's output)
@@ -20,17 +21,38 @@ using AdaTrace.Summaries;
 // adatrace build --project <dir> [--out <store>]
 //   reads  <dir>/generated/{code.graph,trace,process,summaries,embeddings}.json
 //   writes a new Relate store at <store> (default <dir>/store; it must not exist yet), see docs/store.md
-// adatrace search --project <dir> [--label <label>] [--top <n>] <query...>
-//   ranks nodes by meaning against <dir>/generated/embeddings.json (candidates only, never evidence)
-// Exit codes: 0 done; 1 some summaries failed; 2 usage error or missing input.
+// adatrace demo [--project <dir>]
+//   walks through the planted defects and the real findings, checking each answer against the ground truth
+// adatrace <tool> [--project <dir>] [--json] <arguments>
+//   runs one tool (docs/tools.md) on <dir>/store, building it first if it's missing or stale; the text form is for
+//   reading, --json prints exactly what the MCP server returns. <dir> defaults to data/tokeneer.
+// Exit codes: 0 done; 1 some summaries failed, or the demo missed a planted defect; 2 usage error, missing input or
+// a bad tool argument (such as an unknown id).
 const string Usage = """
-    usage: adatrace extract-spec --project <dir>
+    usage: adatrace demo [--project <dir>]
+           adatrace overview
+           adatrace search [--label <label>] [--top <n>] <text...>
+           adatrace trace-requirement <requirement id>             e.g. req:FDP_RIP.2.1
+           adatrace impact-of-commit <sha or commit id>
+           adatrace review-integrity
+           adatrace unqualified-evidence
+           adatrace similar-reports [--top <n>] <text...>
+           adatrace trace-gaps
+           adatrace classify-packages
+           adatrace data-flow <from variable> <to variable>        ids (var:..., param:...) or qualified names
+           adatrace cypher <read-only query...>
+             every tool takes [--project <dir>] (default data/tokeneer) and [--json]
+
+    pipeline (regenerates the committed data/<project>/generated files):
+           adatrace extract-spec --project <dir>
            adatrace summarize --project <dir> [--model <name>] [--limit <n>] [--dry-run]
            adatrace generate --project <dir> [--seed <n>]
            adatrace embed --project <dir>
            adatrace build --project <dir> [--out <store>]
-           adatrace search --project <dir> [--label <label>] [--top <n>] <query...>
     """;
+const string DefaultProject = "data/tokeneer";
+string[] toolCommands = ["demo", "overview", "search", "trace-requirement", "impact-of-commit", "review-integrity", "unqualified-evidence",
+    "similar-reports", "trace-gaps", "classify-packages", "data-flow", "cypher"];
 const string DefaultModel = "gpt-5.5";
 
 return args switch
@@ -42,7 +64,8 @@ return args switch
     ["embed", "--project", var project] => Embed(project),
     ["build", "--project", var project] => Build(project, Path.Combine(project, "store")),
     ["build", "--project", var project, "--out", var store] => Build(project, store),
-    ["search", "--project", var project, .. var options] when options.Length > 0 => Search(project, options),
+    ["help" or "--help" or "-h"] => Help(),
+    [var command, .. var options] when toolCommands.Contains(command) => RunTool(command, options),
     _ => UsageError(),
 };
 
@@ -95,33 +118,81 @@ int Embed(string project)
     return 0;
 }
 
-int Search(string project, string[] options)
+int RunTool(string command, string[] options)
 {
-    var labels = new List<string>();
-    var top = 10;
+    var project = DefaultProject;
+    var json = false;
+    string? label = null;
+    int? top = null;
     var words = new List<string>();
     for (var i = 0; i < options.Length; i++)
     {
         switch (options[i])
         {
-            case "--label" when i + 1 < options.Length: labels.Add(options[++i]); break;
+            case "--project" when i + 1 < options.Length: project = options[++i]; break;
+            case "--json": json = true; break;
+            case "--label" when i + 1 < options.Length: label = options[++i]; break;
             case "--top" when i + 1 < options.Length && int.TryParse(options[i + 1], out var n) && n > 0: top = n; i++; break;
             default: words.Add(options[i]); break;
         }
     }
-    var store = Path.Combine(project, "generated", "embeddings.json");
-    if (words.Count == 0) return UsageError();
-    if (Missing(store)) return 2;
-
-    var set = EmbeddingStore.Read(store);
-    using var embedder = new Embedder(EmbeddingModels.BgeSmall());
-    if (set.Model != embedder.Name)
+    var text = string.Join(' ', words);
+    var arity = command switch
     {
-        Console.Error.WriteLine($"adatrace: {store} was made with {set.Model}, not {embedder.Name}; run adatrace embed");
-        return 2;
+        "trace-requirement" or "impact-of-commit" => words.Count == 1,
+        "data-flow" => words.Count == 2,
+        "search" or "similar-reports" or "cypher" => words.Count > 0,
+        _ => words.Count == 0,
+    };
+    if (!arity || (label is not null && command != "search") || (top is not null && command is not ("search" or "similar-reports"))
+        || (json && command == "demo")) return UsageError();
+    if (Missing(Path.Combine(project, "generated"))) return 2;
+
+    var (db, _) = StoreManager.OpenCurrent(Path.GetFullPath(project), m => Console.Error.WriteLine($"adatrace: {m}"));
+    using (db)
+    {
+        using var conn = db.Connect();
+        using var embedder = new Embedder(EmbeddingModels.BgeSmall());
+        var tools = new TraceTools(conn, embedder);
+        var output = Console.Out;
+        try
+        {
+            switch (command)
+            {
+                case "demo":
+                    return new Demo(tools, PlantedDefects.Read(Path.Combine(project, "generated", "process.json")), output).Run() == 0 ? 0 : 1;
+                case "overview": Show(tools.Overview(), ToolText.Write); break;
+                case "search": Show(tools.Search(text, label, top ?? 10), ToolText.Write); break;
+                case "trace-requirement": Show(tools.TraceRequirement(words[0]), (w, r) => ToolText.Write(w, r)); break;
+                case "impact-of-commit": Show(tools.ImpactOfCommit(words[0]), (w, r) => ToolText.Write(w, r)); break;
+                case "review-integrity": Show(tools.ReviewIntegrity(), ToolText.Write); break;
+                case "unqualified-evidence": Show(tools.UnqualifiedEvidence(), (w, r) => ToolText.Write(w, r)); break;
+                case "similar-reports": Show(tools.SimilarReports(text, top ?? 5), (w, r) => ToolText.Write(w, r)); break;
+                case "trace-gaps": Show(tools.TraceGaps(), (w, r) => ToolText.Write(w, r)); break;
+                case "classify-packages": Show(tools.ClassifyPackages(), (w, r) => ToolText.Write(w, r)); break;
+                case "data-flow": Show(tools.DataFlow(words[0], words[1]), ToolText.Write); break;
+                case "cypher": Show(tools.Cypher(text), ToolText.Write); break;
+            }
+            return 0;
+        }
+        catch (Exception e) when (e is ArgumentException or RelateException)
+        {
+            if (json) output.WriteLine(ToolJson.Error(e.Message));
+            Console.Error.WriteLine($"adatrace: {e.Message}");
+            return 2;
+        }
     }
-    foreach (var hit in new VectorIndex(set).Search(embedder.EmbedQuery(string.Join(' ', words)), top, [.. labels]))
-        Console.WriteLine($"{hit.Score:F3}  {hit.Label,-13} {hit.Id}");
+
+    void Show<T>(T result, Action<TextWriter, T> asText)
+    {
+        if (json) Console.Out.WriteLine(ToolJson.Serialize(result));
+        else asText(Console.Out, result);
+    }
+}
+
+int Help()
+{
+    Console.WriteLine(Usage);
     return 0;
 }
 

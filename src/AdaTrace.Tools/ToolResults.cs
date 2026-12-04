@@ -2,6 +2,11 @@ namespace AdaTrace.Tools;
 
 // Results of the AdaTrace tools. Ids are the store's node ids (docs/store.md); every list is sorted.
 
+/// <summary>What the graph holds: the description of its layers and rules, and node and relationship counts.</summary>
+public sealed record Overview(string About, IReadOnlyList<LabelCount> Nodes, long Relationships);
+
+public sealed record LabelCount(string Label, long Count);
+
 /// <summary>A search hit: a candidate to check in the graph, never a verdict.</summary>
 public sealed record SearchHit(string Id, string Label, double Score, string Text);
 

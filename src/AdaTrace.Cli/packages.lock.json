@@ -51,6 +51,13 @@
           "AdaGraph": "[0.1.0, )"
         }
       },
+      "adatrace.tools": {
+        "type": "Project",
+        "dependencies": {
+          "AdaTrace.Generate": "[0.1.0, )",
+          "AdaTrace.Store": "[0.1.0, )"
+        }
+      },
       "Microsoft.ML.OnnxRuntime": {
         "type": "CentralTransitive",
         "requested": "[1.32.0, 1.32.0]",

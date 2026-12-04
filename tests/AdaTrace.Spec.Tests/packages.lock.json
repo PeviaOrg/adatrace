@@ -306,6 +306,7 @@
       "adatrace.tools": {
         "type": "Project",
         "dependencies": {
+          "AdaTrace.Generate": "[0.1.0, )",
           "AdaTrace.Store": "[0.1.0, )"
         }
       },
