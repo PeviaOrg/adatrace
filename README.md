@@ -182,7 +182,7 @@ bge-small (local) ──adatrace embed──> embeddings ───────�
 
 Everything in `data/tokeneer/generated/` is committed, so a judge's machine only runs the last step. The
 pipeline steps regenerate it (`dotnet run --project src/AdaTrace.Cli -- help` lists them); only `summarize`
-needs an API key.
+needs an API key (OpenAI, in the `OPENAI_API_KEY` environment variable).
 
 | Part | What it does |
 |---|---|
@@ -203,7 +203,7 @@ gap so you can *find* candidate code by meaning. It never decides whether eviden
 
 | Part | When it runs | Needs | What it does |
 |---|---|---|---|
-| **GPT-5.5 summaries** (`adatrace summarize`) | once, at build time; the result is committed | an OpenAI key | a short summary, in domain terms, of each of the 680 packages and subprograms |
+| **GPT-5.5 summaries** (`adatrace summarize`) | once, at build time; the result is committed | an OpenAI API key in `OPENAI_API_KEY` | a short summary, in domain terms, of each of the 680 packages and subprograms |
 | **bge-small-en-v1.5 embeddings** (`adatrace embed`, and at query time) | at build time for the graph; at query time for your question | nothing: a local ONNX model (int8, 384 dimensions), committed in `models/` and hash-checked when it loads | turns text into vectors for Relate's vector index |
 | **An MCP agent** (e.g. Claude Code) | when you ask in plain words | your own AI client | calls the same tools as the command line; optional |
 
