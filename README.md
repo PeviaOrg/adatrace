@@ -68,7 +68,7 @@ dotnet run --project src/AdaTrace.Cli -- demo
 ```
 
 The first run compiles the project (takes about a minute), then opens the committed Relate store,
-`data/tokeneer/store/`. The demo then asks the question behind each of five defects planted in the data, prints
+`data/tokeneer/store.cl`. The demo then asks the question behind each of five defects planted in the data, prints
 the graph path and the answer, checks the answer against the ground truth, and shows what the same queries find in
 the real data. It ends with `Result: 5 of 5 planted defects found exactly` (and exits with 0).
 
@@ -83,7 +83,7 @@ dotnet run --project src/AdaTrace.Cli -- trace-gaps
 dotnet run --project src/AdaTrace.Cli -- help
 ```
 
-Add `--json` to any command for machine-readable output. To check everything yourself: `dotnet test` (315 tests,
+Add `--json` to any command for machine-readable output. To check everything yourself: `dotnet test` (317 tests,
 about a minute).
 
 ### Explore the graph with Cypher
@@ -173,7 +173,7 @@ Not planted, found in Tokeneer as published:
 set of changes. The next commit can make any link in it stale: a requirement is edited, a reviewed package
 changes, a test is rerun with another tool. Evidence that isn't tied to the version it describes can't be trusted.
 
-**So the database is checked in with the code it describes.** With Relate, the whole graph is a database on disk,
+**So the database is checked in with the code it describes.** With Relate, the whole graph is one database file,
 not a server. AdaTrace commits it to the repository next to the sources, so each commit carries the evidence graph
 for exactly that commit:
 
@@ -182,14 +182,14 @@ for exactly that commit:
 - **Changes travel together.** A commit or pull request that changes the code also changes the graph, so they are
   reviewed and merged together, and every branch has its own graph.
 - **The link is checked.** Every `File` node holds the SHA-256 of the source it was parsed from, and the store
-  records the hash of the data it was built from. A test fails the build if the committed store doesn't match
+  file has a sidecar, `store.cl.sha256`, with the hash of the data it was built from. A test fails the build if the committed store doesn't match
   the committed data, so no commit can carry evidence from another point in time.
 
 The queries themselves would run on any Cypher database. A shared server, though, holds one current state for
 everyone, and keeping copies of it in step with each version of the code is a separate job. Here the evidence for
 a commit is part of that commit, which is what certification's configuration control asks for.
 
-**Relate mode: directory.** The store is **`data/tokeneer/store/`** (9 MB). It is opened in-process through
+**Relate mode: single file.** The store is **`data/tokeneer/store.cl`** (34 MB). It is opened in-process through
 Relate.Net, read-only, so no query can change the evidence. If its data changes, or the store can't be opened on
 some machine, it is rebuilt from the committed data in about two seconds.
 

@@ -134,4 +134,4 @@ Relate.Net. In order:
 Diagnostics stay in the JSON. String literals use only `\ \' \" \n \t \uXXXX`: Relate's lexer rejects `''`
 and keeps `\r` as two characters. Checked by loading the fixtures and Tokeneer (1,946 nodes, 7,187
 relationships) into a Relate 1.0.1 database through Relate.Net, with matching counts. (AdaTrace itself uses a
-directory store, committed at `data/tokeneer/store/`: see the README, "How Relate is used".)
+single-file store, committed at `data/tokeneer/store.cl`: see the README, "How Relate is used".)

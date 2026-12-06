@@ -18,9 +18,9 @@ using AdaTrace.Tools;
 // adatrace embed --project <dir>
 //   reads  <dir>/generated/{code.graph,trace,summaries,process}.json; embeds them with the committed local model
 //   writes <dir>/generated/embeddings.json
-// adatrace build --project <dir> [--out <store>]
+// adatrace build --project <dir> [--out <store.cl>]
 //   reads  <dir>/generated/{code.graph,trace,process,summaries,embeddings}.json
-//   writes a new Relate store at <store> (default <dir>/store; it must not exist yet), see docs/store.md
+//   writes a new single-file Relate store at <store.cl> (default <dir>/store.cl; it must not exist yet), see docs/store.md
 // adatrace demo [--project <dir>]
 //   walks through the planted defects and the real findings, checking each answer against the ground truth
 // adatrace <tool> [--project <dir>] [--json] <arguments>
@@ -48,7 +48,7 @@ const string Usage = """
            adatrace summarize --project <dir> [--model <name>] [--limit <n>] [--dry-run]
            adatrace generate --project <dir> [--seed <n>]
            adatrace embed --project <dir>
-           adatrace build --project <dir> [--out <store>]
+           adatrace build --project <dir> [--out <store.cl>]
     """;
 const string DefaultProject = "data/tokeneer";
 string[] toolCommands = ["demo", "overview", "search", "trace-requirement", "impact-of-commit", "review-integrity", "unqualified-evidence",
@@ -62,7 +62,7 @@ return args switch
     ["generate", "--project", var project] => Generate(project, ProcessGenerator.DefaultSeed),
     ["generate", "--project", var project, "--seed", var seed] when int.TryParse(seed, out var s) => Generate(project, s),
     ["embed", "--project", var project] => Embed(project),
-    ["build", "--project", var project] => Build(project, Path.Combine(project, "store")),
+    ["build", "--project", var project] => Build(project, StoreManager.StorePath(project)),
     ["build", "--project", var project, "--out", var store] => Build(project, store),
     ["help" or "--help" or "-h"] => Help(),
     [var command, .. var options] when toolCommands.Contains(command) => RunTool(command, options),

@@ -1,12 +1,13 @@
 # The AdaTrace store
 
-`data/tokeneer/store/` is the [Relate](https://github.com/relatedb/relate) store the agent and its tools query, a
-directory-mode store committed in the repo so a clone can query it at once. It holds everything in
-`data/tokeneer/generated/`, and `adatrace-inputs.sha256` inside it records the hash of those files. The tools open
-it read-only, and rebuild it (about two seconds, only the .NET SDK needed) when the generated files change, when it
-is missing, or when it can't be opened on the machine; after a rebuild from changed data, commit it again.
-`CommittedStoreTests` check on every OS in CI that the committed store matches the committed data and opens.
-`adatrace build --project data/tokeneer --out <dir>` builds a fresh store anywhere else.
+`data/tokeneer/store.cl` is the [Relate](https://github.com/relatedb/relate) store the agent and its tools query:
+one file in Relate's single-file mode, committed in the repo so a clone can query it at once. It holds everything
+in `data/tokeneer/generated/`, and the sidecar `data/tokeneer/store.cl.sha256` records the hash of those files. The
+tools open it read-only (several readers at once are fine), and rebuild it (about two seconds, only the .NET SDK
+needed) when the generated files change, when it is missing, or when it can't be opened on the machine; after a
+rebuild from changed data, commit both files again. `CommittedStoreTests` check on every OS in CI that the
+committed store matches the committed data and opens, and that a built store is exactly those two files.
+`adatrace build --project data/tokeneer --out <file.cl>` builds a fresh store anywhere else.
 
 ## What goes in
 

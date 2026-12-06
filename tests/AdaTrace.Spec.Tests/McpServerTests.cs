@@ -47,7 +47,8 @@ public sealed class McpServerTests
             Assert.True(write.TryGetProperty("error", out _), "the store is opened read-only");
         }
 
-        Assert.True(File.Exists(Path.Combine(project, "store", "adatrace-inputs.sha256")));
+        Assert.True(File.Exists(Path.Combine(project, "store.cl")));
+        Assert.True(File.Exists(Path.Combine(project, "store.cl.sha256")));
     }
 
     private static async Task<JsonElement> Call(McpClient client, string tool, Dictionary<string, object?> args)

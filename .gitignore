@@ -24,6 +24,4 @@ __pycache__/
 .idea/
 .vscode/
 
-# The Relate store data/<project>/store/ is committed (docs/store.md); only the empty marker a writer leaves is not.
-data/*/store/.relate.writer
-data/*/store/wal/.relate.writer
+# The Relate store data/<project>/store.cl and its store.cl.sha256 sidecar are committed (docs/store.md).

@@ -14,7 +14,7 @@ public sealed class TokeneerStore : IDisposable
     public TokeneerStore()
     {
         Graph = GraphSet.Load(Path.Combine(RepoPaths.Root, "data", "tokeneer", "generated"));
-        Db = RelateDatabase.Open(Path.Combine(dir.Path, "store"));
+        Db = RelateDatabase.Open(Path.Combine(dir.Path, "store.cl"));
         Result = StoreBuilder.Build(Graph, Db);
         Conn = Db.Connect();
     }

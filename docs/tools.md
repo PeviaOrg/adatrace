@@ -41,8 +41,8 @@ Claude Code picks the server up from `.mcp.json` in the repo root. Open the repo
 dotnet run --project src/AdaTrace.Mcp --configuration Release -- --project data/tokeneer
 ```
 
-On start the server checks `data/tokeneer/store`. If the store is missing or was built from other inputs (it
-records a hash of the five generated files), the server rebuilds it, which takes about 2 seconds. It then opens
+On start the server checks `data/tokeneer/store.cl`. If the store is missing or was built from other inputs (its
+sidecar `store.cl.sha256` records a hash of the five generated files), the server rebuilds it, which takes about 2 seconds. It then opens
 the store **read-only**, so no tool, raw Cypher included, can change the graph. Only the .NET SDK is needed: no
 API key, no network, and no database server.
 

@@ -4,27 +4,32 @@ using Relate.Net;
 namespace AdaTrace.Store;
 
 /// <summary>
-/// Keeps a project's store in step with its committed generated/ files. The store is committed too, so a clone can
-/// query it at once: it records the hash of the inputs it was built from, and is rebuilt when they change, when it
-/// is missing, or when it can't be opened on this machine. Only a folder that is a Relate store (it has a .relate
-/// directory) is ever deleted.
+/// Keeps a project's store in step with its committed generated/ files. The store is one Relate file,
+/// &lt;project&gt;/store.cl (single-file mode), committed too so a clone can query it at once. The hash of the inputs
+/// it was built from is kept beside it in store.cl.sha256; it is rebuilt when they change, when it is missing, or when
+/// it can't be opened on this machine. Only those two files are ever replaced.
 /// </summary>
 public static class StoreManager
 {
-    public const string InputsFile = "adatrace-inputs.sha256";
+    public const string StoreFile = "store.cl";
+    public const string InputsFile = StoreFile + ".sha256";
     private static readonly string[] Inputs = ["code.graph.json", "trace.json", "process.json", "summaries.json", "embeddings.json"];
+
+    /// <summary>The project's store file.</summary>
+    public static string StorePath(string project) => Path.Combine(project, StoreFile);
 
     /// <summary>Whether the project's store exists and was built from its current generated/ files.</summary>
     public static bool IsCurrent(string project)
     {
-        var marker = Path.Combine(project, "store", InputsFile);
-        return File.Exists(marker) && File.ReadAllText(marker).Trim() == InputsHash(Path.Combine(project, "generated"));
+        var marker = Path.Combine(project, InputsFile);
+        return File.Exists(StorePath(project)) && File.Exists(marker)
+            && File.ReadAllText(marker).Trim() == InputsHash(Path.Combine(project, "generated"));
     }
 
     /// <summary>Opens the store read-only, building it first if needed. Returns whether a build happened.</summary>
     public static (RelateDatabase Db, bool Built) OpenCurrent(string project, Action<string>? log = null)
     {
-        var store = Path.Combine(project, "store");
+        var store = StorePath(project);
         if (IsCurrent(project))
         {
             try
@@ -36,23 +41,23 @@ public static class StoreManager
                 log?.Invoke($"store can't be opened here ({e.Message}); rebuilding {store}");
             }
         }
-        else if (Directory.Exists(store))
+        else if (File.Exists(store))
         {
             log?.Invoke($"store is out of date; rebuilding {store}");
         }
 
-        Build(project, store, log);
+        Build(project, log);
         return (RelateDatabase.OpenReadOnly(store), true);
     }
 
-    private static void Build(string project, string store, Action<string>? log)
+    private static void Build(string project, Action<string>? log)
     {
-        if (Directory.Exists(store))
-        {
-            if (!Directory.Exists(Path.Combine(store, ".relate")))
-                throw new IOException($"{store} exists but is not a Relate store; not touching it");
-            Directory.Delete(store, recursive: true);
-        }
+        var store = StorePath(project);
+        var marker = Path.Combine(project, InputsFile);
+        if (Directory.Exists(store)) throw new IOException($"{store} is a directory, not a Relate store file; not touching it");
+        File.Delete(marker); // never leave a marker that vouches for a store being rebuilt
+        File.Delete(store);
+
         var generated = Path.Combine(project, "generated");
         var hash = InputsHash(generated);
         var graph = GraphSet.Load(generated);
@@ -61,7 +66,7 @@ public static class StoreManager
             var result = StoreBuilder.Build(graph, db);
             log?.Invoke($"built {store}: {result.Nodes:N0} nodes, {result.Edges:N0} relationships in {result.Elapsed.TotalSeconds:F1}s");
         }
-        File.WriteAllText(Path.Combine(store, InputsFile), hash + "\n");
+        File.WriteAllText(marker, hash + "\n");
     }
 
     private static string InputsHash(string generated)
