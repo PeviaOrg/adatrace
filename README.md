@@ -195,8 +195,46 @@ needs an API key.
 | `src/AdaTrace.Tools` | the questions, as Cypher; their text and JSON forms; the demo ([docs/tools.md](docs/tools.md)) |
 | `src/AdaTrace.Cli`, `src/AdaTrace.Mcp` | the `adatrace` command line and the `adatrace-mcp` server |
 
-**Evidence rule.** Verdicts come only from graph links: trace comments, tests, reviews, commits and tools. AI
-summaries and search scores help find things, and no tool decides anything from them.
+## How AI is used
+
+Requirements are written in domain prose about doors, alarms and tokens, and code has names like
+`Door.UpdateDoorAlarm`. Many requirements have no trace tag to the code that implements them. AI bridges that
+gap so you can *find* candidate code by meaning. It never decides whether evidence is sound.
+
+| Part | When it runs | Needs | What it does |
+|---|---|---|---|
+| **GPT-5.5 summaries** (`adatrace summarize`) | once, at build time; the result is committed | an OpenAI key | a short summary, in domain terms, of each of the 680 packages and subprograms |
+| **bge-small-en-v1.5 embeddings** (`adatrace embed`, and at query time) | at build time for the graph; at query time for your question | nothing: a local ONNX model (int8, 384 dimensions), committed in `models/` and hash-checked when it loads | turns text into vectors for Relate's vector index |
+| **An MCP agent** (e.g. Claude Code) | when you ask in plain words | your own AI client | calls the same tools as the command line; optional |
+
+**The graph feeds the AI.** Each summary prompt is built from the code graph: the unit's source lines, comments,
+SPARK contracts, callers, callees and the package state it reads and writes. A fixed system prompt adds a
+glossary of Tokeneer's own terms. Each summary records its model, date and a hash of everything sent, so only
+changed code is summarized again. In the store, `aiSummary` is kept apart from `doc` (the source comments).
+
+**The AI feeds the graph.** 1,268 nodes carry an embedding in one vector index, filtered by label: code through
+its summary; requirements, spec and design units, system tests and problem reports through their own text. A
+single Cypher query can search by meaning and then traverse from the hits. `similar_reports`, for example, finds
+problem reports like yours, follows `MENTIONS` to the code and design they name, and then follows those back to
+other reports.
+
+```sh
+dotnet run --project src/AdaTrace.Cli -- search "the door alarm sounds when the door is left open too long" --label Subprogram --top 3
+#   0.867  Subprogram    sub:Door.UpdateDoorAlarm()  This checks whether the door is open while the latch is l...
+#   0.865  Subprogram    sub:Door.Failure()  On a critical door or latch fault, this forces the door-r...
+#   0.853  Subprogram    sub:Door.Poll(Boolean)  Polls the physical door interface to update TIS's stored ...
+```
+
+**Why summaries rather than comments, and why this model: measured.** For the 85 Tokeneer requirements whose
+implementing code is known from trace links, the right subprogram was in the top 10 for 35% of requirements
+with bge-small over the summaries, 28% with all-MiniLM-L6-v2 over the summaries, and 22% with bge-small over the
+source comments alone ([models/bge-small-en-v1.5](models/bge-small-en-v1.5/README.md)).
+
+**Evidence rule.** A 35% top-10 hit rate is good enough for finding candidates and not good enough for deciding
+anything. Verdicts come only from graph links: trace comments, tests, reviews, commits and tools. Only `search`
+and `similar_reports` use the vector index, and both return candidates to confirm in the graph. The verdict tools
+(`trace_requirement`, `trace_gaps`, `impact_of_commit`, `review_integrity`, `unqualified_evidence`,
+`classify_packages`, `data_flow`) are graph traversal only and read no AI text.
 
 ## Products, tools and AI used
 
@@ -208,12 +246,10 @@ summaries and search scores help find things, and no tool decides anything from 
   (PDF text); ONNX Runtime and Microsoft.ML.Tokenizers (running the embedding model); the MCP C# SDK
   (ModelContextProtocol) and Microsoft.Extensions.Hosting (the MCP server); JsonSchema.Net; xUnit. Versions are
   pinned in [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md).
-- **AI models in the product**:
-  - **bge-small-en-v1.5** (BAAI, MIT licence), run locally with ONNX Runtime and committed in `models/`: the
-    embeddings for search by meaning. Needs no network.
-  - **OpenAI GPT-5.5**: one-paragraph summaries of the 680 packages and subprograms, made once and committed
-    (`summaries.json`), so running AdaTrace needs no API key. They help search, never verdicts.
-  - **Any MCP client** (e.g. Claude Code) can act as the agent over `adatrace-mcp`; it's optional.
+- **AI models in the product** (details in [How AI is used](#how-ai-is-used)): **bge-small-en-v1.5** (BAAI, MIT
+  licence), run locally for embeddings; **OpenAI GPT-5.5** for the code summaries, made once and committed
+  (`summaries.json`), so running AdaTrace needs no API key; and optionally any MCP client (e.g. Claude Code) as
+  the agent.
 - **AI tools used to build it**: **Claude Code** (Anthropic's Claude Opus models) wrote most of the code, tests and
   documentation, working to the author's design, decisions and review. The demo video's narration is the author's
   own voice, cloned with ElevenLabs.
