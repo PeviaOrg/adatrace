@@ -169,14 +169,29 @@ Not planted, found in Tokeneer as published:
 
 ## How Relate is used
 
-**Relate mode: directory.** The whole graph is one embedded Relate database kept as a directory and committed in
-the repo: **`data/tokeneer/store/`** (9 MB). It is opened in-process through Relate.Net, read-only, so no query
-can change the evidence. It records a hash of the data it was built from (`data/tokeneer/generated/`): if that
-data changes, or the store can't be opened on some machine, it is rebuilt from it in about two seconds.
+**A graph of evidence is true at one point in time.** Scanning the code and documents builds the graph for one
+set of changes. The next commit can make any link in it stale: a requirement is edited, a reviewed package
+changes, a test is rerun with another tool. Evidence that isn't tied to the version it describes can't be trusted.
 
-**Why directory mode:** certification evidence has to persist and be the same for everyone who checks it. A
-store committed in the repo lets a clone query exactly the graph described here, at once; in-memory data would
-vanish when the program stops.
+**So the database is checked in with the code it describes.** With Relate, the whole graph is a database on disk,
+not a server. AdaTrace commits it to the repository next to the sources, so each commit carries the evidence graph
+for exactly that commit:
+
+- **Check out a version, query its evidence.** "Was the evidence complete at release 1.2?" becomes: check out
+  release 1.2 and ask. Nothing has to be snapshotted, exported or restored.
+- **Changes travel together.** A commit or pull request that changes the code also changes the graph, so they are
+  reviewed and merged together, and every branch has its own graph.
+- **The link is checked.** Every `File` node holds the SHA-256 of the source it was parsed from, and the store
+  records the hash of the data it was built from. A test fails the build if the committed store doesn't match
+  the committed data, so no commit can carry evidence from another point in time.
+
+The queries themselves would run on any Cypher database. A shared server, though, holds one current state for
+everyone, and keeping copies of it in step with each version of the code is a separate job. Here the evidence for
+a commit is part of that commit, which is what certification's configuration control asks for.
+
+**Relate mode: directory.** The store is **`data/tokeneer/store/`** (9 MB). It is opened in-process through
+Relate.Net, read-only, so no query can change the evidence. If its data changes, or the store can't be opened on
+some machine, it is rebuilt from the committed data in about two seconds.
 
 | Relate capability | Used for |
 |---|---|
