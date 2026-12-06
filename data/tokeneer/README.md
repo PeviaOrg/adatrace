@@ -1,6 +1,6 @@
 # Tokeneer: the code and documents AdaTrace is built on
 
-[Tokeneer ID Station](https://en.wikipedia.org/wiki/Tokeneer) is a biometric access-control system developed
+[Tokeneer ID Station](https://www.adacore.com/blog/tokeneer-fully-verified-with-spark-2014) is a biometric access-control system developed
 by Praxis High Integrity Systems for the US National Security Agency in 2003, to the rigour of Common Criteria
 EAL5, and released publicly in 2008. It is one of the few systems whose whole development record is public:
 requirements, a formal specification and design in Z, SPARK code, system tests and the fault log. The trace

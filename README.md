@@ -1,6 +1,6 @@
 # AdaTrace
 
-**Certification evidence for Ada software as one graph.** AdaTrace loads a real certified system's code,
+**Certification evidence as one graph, shown on Ada software.** AdaTrace loads a real certified system's code,
 requirements, formal specification, design, tests, fault log and development history into one
 [Relate](https://github.com/relatedb/relate) graph, and answers the questions certification turns on, such as
 *"what does this change affect?"*, *"is this evidence still valid?"* and *"have we seen this problem before?"*,
@@ -11,20 +11,32 @@ Built for the [Relate by Neo4j Hackathon](https://relate.devpost.com/). Licence:
 
 ## The problem
 
-Ada, and its formally provable subset SPARK, is used where software failure costs lives: military and avionics
-systems, medical devices, rail and space. There, quality has to be *shown*, not claimed. Standards such as
+The Ada language, and its formally provable subset SPARK, is used where software failure costs lives: in military and avionics
+systems, medical devices, rail and space. There, quality has to be *shown*, not claimed or assumed. Standards such as
 Common Criteria (security), DO-178C (avionics) and IEC 62304 (medical device software) require **traceability**:
 every requirement linked to the design and code that implement it and the tests that verify it, and every change,
 review and test result accounted for.
 
 That evidence lives in separate places: requirement documents, design specs, source comments, test reports, a fault
-log, the version history, review records. Engineers and evaluators connect it by hand, in spreadsheets, again
-after every change. It is slow and error-prone, and the errors that matter most are the quiet ones: a review that
+log, the version history, review records. Engineers and evaluators must connect it by hand, in spreadsheets, after every change.
+It is slow and error-prone, and the errors that matter most are the quiet ones: a review that
 no longer covers the code it approved, a test result produced by an unqualified tool, a "new" problem report that
 is an old fault in other words.
 
 **Who it's for:** the certification lead or evaluator who has to answer for the evidence, and the engineers who
 change the code and need to know what their change touches.
+
+**Ada is the example, not a requirement.** AdaTrace shows how formal specifications, design, requirements, tests
+and process records connect to code, and what that makes checkable. None of that depends on the language. Only
+the front end that reads the code (`ada-astgen` and `ada-graph`) is Ada-specific. Every other layer is the same
+for any language whose code maps to modules, functions, variables and calls: the trace chain, the evidence
+questions, the tools, the search by meaning and the evidence rule. A C, C++, Rust or Java project would need its
+own parser that writes the same [graph-v1](docs/schema/graph-v1.md) format and reads its own trace-tag convention.
+[graph-extractors](https://github.com/peter-villadsen/graph-extractors), by the same author, does this extraction
+for C# (with Roslyn) and Python (with its `ast` module): functions, classes, parameters and calls, plus field reads
+and writes for C#. It writes its own Neo4j schema, so it would need a mapping to graph-v1.
+The one question that leans on SPARK is data flow: `FLOWS_TO` comes from SPARK's proved `Depends` contracts.
+Without such contracts, data flow would have to come from analysing the code itself.
 
 ## Why a graph
 
@@ -52,7 +64,7 @@ there in one hop, because both reports mention the same code. **Search proposes,
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (10.0.403 or a later 10.0.4xx;
 `global.json` pins it) and git. Nothing else: no database server, no API key, no AI client, no Ada compiler.
-It runs on Windows (x64), Linux and macOS; CI checks all three on every commit.
+It runs on Windows (x64), Linux and macOS as command line tools; CI checks all three on every commit.
 
 ```sh
 git clone https://github.com/PeviaOrg/adatrace.git
@@ -60,7 +72,7 @@ cd adatrace
 dotnet run --project src/AdaTrace.Cli -- demo
 ```
 
-The first run compiles the project (about a minute), then opens the committed Relate store,
+The first run compiles the project (takes about a minute), then opens the committed Relate store,
 `data/tokeneer/store/`. The demo then asks the question behind each of five defects planted in the data, prints the graph
 path and the answer, checks the answer against the ground truth, and shows what the same queries find in the real
 data. It ends with `Result: 5 of 5 planted defects found exactly` (and exits with 0).
@@ -105,7 +117,7 @@ schemas in [docs/schema](docs/schema) describe every property and relationship.
 
 ### Ask in plain words
 
-AdaTrace is also an MCP server, `adatrace-mcp`, so an AI agent can answer questions in plain words using the
+AdaTrace is also provided as an MCP server, `adatrace-mcp`, so an AI agent can answer questions in plain words using the
 same tools. Open the repo in [Claude Code](https://claude.com/claude-code) and approve the `adatrace` server
 (`.mcp.json` sets it up), then ask, for example: *"Is the evidence for FDP_RIP.2.1 sound?"* or *"A user reports
 the station misbehaves when someone pulls their card out after being refused entry. Have we seen this before?"*
@@ -118,6 +130,18 @@ The subject is **Tokeneer ID Station**, a biometric access-control system that t
 commissioned as a demonstration of high-assurance development. It was written in SPARK Ada to Common Criteria
 EAL5 and published with its full documentation, which makes it one of very few certified-grade systems whose
 complete evidence is public.
+
+To learn about Tokeneer:
+
+- [Tokeneer Overview and Reader's Guide](data/tokeneer/docs/Tokeneer_Overview.pdf) (in this repo): what the
+  system does, how it was developed, and a guide to its documents. Start here.
+- [Engineering the Tokeneer Enclave Protection Software](https://web.archive.org/web/20220901032250/https://www.adacore.com/uploads/technical-papers/issse2006tokeneer_altran.pdf)
+  (Barnes et al., ISSSE 2006): the developers' account of the project and its results.
+- [Tokeneer Fully Verified with SPARK 2014](https://www.adacore.com/blog/tokeneer-fully-verified-with-spark-2014)
+  (AdaCore blog): the translation to SPARK 2014 that AdaTrace parses.
+- [The code](https://github.com/AdaCore/spark2014/tree/16b7cf02eee276da1502c5d3da690c68794f367d/testsuite/gnatprove/tests/tokeneer)
+  in AdaCore's spark2014 repository, and [data/tokeneer](data/tokeneer/README.md) for exactly which files
+  AdaTrace uses, where they come from, and their licences.
 
 | Layer | Source | In the graph | Real or synthetic |
 |---|---|---|---|
