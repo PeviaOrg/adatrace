@@ -44,7 +44,7 @@ Every certification question is a question about **connections**, so it is a pat
 | Was the review independent? | the same pattern, where the reviewer `AUTHORED` one of those commits |
 | Is the verification evidence sound? | `TestRun → PRODUCED_BY → Tool {qualified: false}`, then on to the requirements the test supports |
 | Have we seen this problem before? | search reports by meaning, then `ProblemReport → MENTIONS → Subprogram ← MENTIONS ← ProblemReport` |
-| Which modules enforce security, which support it? | `Package → Subprogram → TRACES_TO* → Requirement {kind: 'sfr'}`, then `CALLS*` from that code |
+| Which modules enforce security, which support it? | `Package → CONTAINS → Subprogram → TRACES_TO* → Requirement {kind: 'sfr'}`, then `CALLS*` from that code |
 | Can this input influence that state? | `shortestPath` over `FLOWS_TO`, from SPARK's own data-flow contracts |
 
 In documents, each of these is a manual cross-referencing job. In the graph, each is one query.
@@ -188,7 +188,7 @@ vanish when the program stops.
 | Full-text index (`SEARCH ... IN (FULLTEXT INDEX ...)`) | search by words over the same text |
 | Uniqueness constraints, one per label | fast lookups by id, and a guarantee that the load joined every layer correctly |
 | Read-only opening | the agent and the command line can query the evidence but never alter it |
-| Relate.Net, the .NET binding | all of the above from C#, in-process, on Windows, Linux and macOS |
+| Relate.Net, the .NET binding | all of the above from C#, in-process, on Windows (x64), Linux and macOS |
 
 ## How it's built
 
@@ -307,6 +307,9 @@ The model is ready for the missing dimension, time. This is future work, not bui
 - The process layer (commits, reviews, tools, test runs, two problem reports) is synthetic; the rest is
   Tokeneer's real code and documents. Real projects would load their own version control, review and test
   records into the same model.
+- Calls are resolved from syntax alone, without type information: 1,528 call sites get a `CALLS` edge, and 253
+  get none, mostly calls into the Ada runtime library, which isn't in the input
+  ([code-coverage.md](data/tokeneer/generated/code-coverage.md)). A call is never guessed.
 - Module classification and trace gaps are computed first cuts for an evaluator to review, not certification
   verdicts.
 - Text extracted from PDFs is checked against the documents by tests, but documents in other formats need their
