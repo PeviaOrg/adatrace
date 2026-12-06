@@ -1,6 +1,6 @@
 # AdaTrace
 
-**Certification evidence as one graph, shown on Ada software.** AdaTrace loads a real certified system's code,
+**Certification evidence as one graph, shown on Ada software.** AdaTrace loads a real high-assurance system's code,
 requirements, formal specification, design, tests, fault log and development history into one
 [Relate](https://github.com/relatedb/relate) graph, and answers the questions certification turns on, such as
 *"what does this change affect?"*, *"is this evidence still valid?"* and *"have we seen this problem before?"*,
@@ -11,17 +11,17 @@ Built for the [Relate by Neo4j Hackathon](https://relate.devpost.com/). Licence:
 
 ## The problem
 
-The Ada language, and its formally provable subset SPARK, is used where software failure costs lives: in military and avionics
-systems, medical devices, rail and space. There, quality has to be *shown*, not claimed or assumed. Standards such as
-Common Criteria (security), DO-178C (avionics) and IEC 62304 (medical device software) require **traceability**:
-every requirement linked to the design and code that implement it and the tests that verify it, and every change,
-review and test result accounted for.
+The Ada language, and its formally provable subset SPARK, is used where software failure costs lives: in military
+and avionics systems, medical devices, rail and space. There, quality has to be *shown*, not claimed or assumed.
+Standards such as Common Criteria (security), DO-178C (avionics) and IEC 62304 (medical device software) require
+**traceability**: every requirement linked to the design and code that implement it and the tests that verify it,
+and every change, review and test result accounted for.
 
 That evidence lives in separate places: requirement documents, design specs, source comments, test reports, a fault
-log, the version history, review records. Engineers and evaluators must connect it by hand, in spreadsheets, after every change.
-It is slow and error-prone, and the errors that matter most are the quiet ones: a review that
-no longer covers the code it approved, a test result produced by an unqualified tool, a "new" problem report that
-is an old fault in other words.
+log, the version history, review records. Engineers and evaluators must connect it by hand, in spreadsheets, after
+every change. It is slow and error-prone, and the errors that matter most are the quiet ones: a review that no
+longer covers the code it approved, a test result produced by an unqualified tool, a "new" problem report that is
+an old fault in other words.
 
 **Who it's for:** the certification lead or evaluator who has to answer for the evidence, and the engineers who
 change the code and need to know what their change touches.
@@ -30,13 +30,8 @@ change the code and need to know what their change touches.
 and process records connect to code, and what that makes checkable. None of that depends on the language. Only
 the front end that reads the code (`ada-astgen` and `ada-graph`) is Ada-specific. Every other layer is the same
 for any language whose code maps to modules, functions, variables and calls: the trace chain, the evidence
-questions, the tools, the search by meaning and the evidence rule. A C, C++, Rust or Java project would need its
-own parser that writes the same [graph-v1](docs/schema/graph-v1.md) format and reads its own trace-tag convention.
-[graph-extractors](https://github.com/peter-villadsen/graph-extractors), by the same author, does this extraction
-for C# (with Roslyn) and Python (with its `ast` module): functions, classes, parameters and calls, plus field reads
-and writes for C#. It writes its own Neo4j schema, so it would need a mapping to graph-v1.
-The one question that leans on SPARK is data flow: `FLOWS_TO` comes from SPARK's proved `Depends` contracts.
-Without such contracts, data flow would have to come from analysing the code itself.
+questions, the tools, the search by meaning and the evidence rule. [Other languages](#other-languages) says what
+another language would need.
 
 ## Why a graph
 
@@ -64,7 +59,7 @@ there in one hop, because both reports mention the same code. **Search proposes,
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (10.0.403 or a later 10.0.4xx;
 `global.json` pins it) and git. Nothing else: no database server, no API key, no AI client, no Ada compiler.
-It runs on Windows (x64), Linux and macOS as command line tools; CI checks all three on every commit.
+It runs as command-line tools on Windows (x64), Linux and macOS; CI checks all three on every commit.
 
 ```sh
 git clone https://github.com/PeviaOrg/adatrace.git
@@ -73,9 +68,9 @@ dotnet run --project src/AdaTrace.Cli -- demo
 ```
 
 The first run compiles the project (takes about a minute), then opens the committed Relate store,
-`data/tokeneer/store/`. The demo then asks the question behind each of five defects planted in the data, prints the graph
-path and the answer, checks the answer against the ground truth, and shows what the same queries find in the real
-data. It ends with `Result: 5 of 5 planted defects found exactly` (and exits with 0).
+`data/tokeneer/store/`. The demo then asks the question behind each of five defects planted in the data, prints
+the graph path and the answer, checks the answer against the ground truth, and shows what the same queries find in
+the real data. It ends with `Result: 5 of 5 planted defects found exactly` (and exits with 0).
 
 Then ask your own questions. Each one is a command (`help` lists them):
 
@@ -88,7 +83,7 @@ dotnet run --project src/AdaTrace.Cli -- trace-gaps
 dotnet run --project src/AdaTrace.Cli -- help
 ```
 
-Add `--json` to any command for machine-readable output. To check everything yourself: `dotnet test` (313 tests,
+Add `--json` to any command for machine-readable output. To check everything yourself: `dotnet test` (315 tests,
 about a minute).
 
 ### Explore the graph with Cypher
@@ -117,18 +112,18 @@ schemas in [docs/schema](docs/schema) describe every property and relationship.
 
 ### Ask in plain words
 
-AdaTrace is also provided as an MCP server, `adatrace-mcp`, so an AI agent can answer questions in plain words using the
-same tools. Open the repo in [Claude Code](https://claude.com/claude-code) and approve the `adatrace` server
-(`.mcp.json` sets it up), then ask, for example: *"Is the evidence for FDP_RIP.2.1 sound?"* or *"A user reports
-the station misbehaves when someone pulls their card out after being refused entry. Have we seen this before?"*
-Any other MCP client works too; see [docs/tools.md](docs/tools.md). The agent is a convenience: its answers come
-from the same graph queries as the commands above.
+AdaTrace is also provided as an MCP server, `adatrace-mcp`, so an AI agent can answer questions in plain words
+using the same tools. Open the repo in [Claude Code](https://claude.com/claude-code) and approve the `adatrace`
+server (`.mcp.json` sets it up), then ask, for example: *"Is the evidence for FDP_RIP.2.1 sound?"* or *"A user
+reports the station misbehaves when someone pulls their card out after being refused entry. Have we seen this
+before?"* Any other MCP client works too; see [docs/tools.md](docs/tools.md). The agent is a convenience: its
+answers come from the same graph queries as the commands above.
 
 ## What's in the graph
 
 The subject is **Tokeneer ID Station**, a biometric access-control system that the US National Security Agency
 commissioned as a demonstration of high-assurance development. It was written in SPARK Ada to Common Criteria
-EAL5 and published with its full documentation, which makes it one of very few certified-grade systems whose
+EAL5 and published with its full documentation, which makes it one of very few high-assurance systems whose
 complete evidence is public.
 
 To learn about Tokeneer:
@@ -165,8 +160,9 @@ Not planted, found in Tokeneer as published:
 - **81 broken trace links**: code and design pointing at design or spec units that don't exist. 19 of them come
   from one cause: the code's `Interface` packages were renamed `Interfac` (Ada 2005 made `interface` a reserved
   word), and the trace comments were renamed with them, away from the design that still says `Interface`.
-- **120 requirements that no code reaches** through the trace chain, mostly security requirements met by the
-  environment rather than by the station's own code, such as cryptographic key management.
+- **120 requirements that no code reaches** through the trace chain (of the 205 conditions and SFRs; the 12
+  scenarios are not counted), mostly security requirements met by the environment rather than by the station's
+  own code, such as cryptographic key management.
 - **78 subprograms in security-enforcing packages with no trace link at all.**
 - A first-cut Common Criteria module classification: **21 SFR-enforcing, 33 SFR-supporting and 9 non-interfering
   packages**, computed by traversal, for an evaluator to review.
@@ -201,12 +197,13 @@ Ada sources ──ada-astgen──> JSON AST ──ada-graph──> code graph �
 PDF and LaTeX documents ──adatrace extract-spec──> trace graph ──┤
 adatrace generate ──> synthetic process layer ───────────────────┼──adatrace build──> Relate store ──> tools ──> CLI, demo, MCP server
 GPT-5.5 ──adatrace summarize──> code summaries ──────────────────┤
-bge-small (local) ──adatrace embed──> embeddings ────────────────┘
+summaries + docs ──adatrace embed (bge-small)──> embeddings ─────┘
 ```
 
-Everything in `data/tokeneer/generated/` is committed, so a judge's machine only runs the last step. The
-pipeline steps regenerate it (`dotnet run --project src/AdaTrace.Cli -- help` lists them); only `summarize`
-needs an API key (OpenAI, in the `OPENAI_API_KEY` environment variable).
+Everything in `data/tokeneer/generated/` and the store built from it are committed, so a judge's machine runs
+none of these steps: it opens the store and runs the tools. The pipeline steps regenerate both
+(`dotnet run --project src/AdaTrace.Cli -- help` lists them); only `summarize` needs an API key (OpenAI, in the
+`OPENAI_API_KEY` environment variable).
 
 | Part | What it does |
 |---|---|
@@ -279,6 +276,17 @@ and `similar_reports` use the vector index, and both return candidates to confir
   own voice, cloned with ElevenLabs.
 
 Third-party material and its licences: [NOTICE](NOTICE).
+
+## Other languages
+
+Only the code front end is Ada-specific. A C, C++, Rust or Java project would need its own parser that writes the
+same [graph-v1](docs/schema/graph-v1.md) format and reads its own trace-tag convention.
+[graph-extractors](https://github.com/peter-villadsen/graph-extractors), by the same author, does this extraction
+for C# (with Roslyn) and Python (with its `ast` module): functions, classes, parameters and calls, plus field reads
+and writes for C#. It writes its own Neo4j schema, so it would need a mapping to graph-v1.
+
+The one question that leans on SPARK is data flow: `FLOWS_TO` comes from SPARK's proved `Depends` contracts.
+Without such contracts, data flow would have to come from analysing the code itself.
 
 ## Next: drift over time
 
