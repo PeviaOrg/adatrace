@@ -57,6 +57,28 @@ there in one hop, because both reports mention the same code. **Search proposes,
 
 ## Try it
 
+**No keys, accounts, database server or network needed**, either way.
+
+### Download and run (nothing to install)
+
+From the [latest release](https://github.com/PeviaOrg/adatrace/releases/latest), take the archive for your
+machine: `adatrace-win-x64.zip` (Windows x64), `adatrace-linux-x64.tar.gz` (Linux x64) or
+`adatrace-osx-arm64.tar.gz` (macOS, Apple Silicon). Each is self-contained: the `adatrace` tool, the `adatrace-mcp`
+server, the search model and the committed Relate store. Unpack it and run from the `adatrace` folder:
+
+```sh
+cd adatrace
+./adatrace demo            # on Windows: .\adatrace demo
+./adatrace help
+```
+
+The tools aren't code-signed. On Windows choose **More info → Run anyway** if asked; on macOS, run
+`xattr -dr com.apple.quarantine .` in the folder first. Every `dotnet run --project src/AdaTrace.Cli -- <command>`
+below is `./adatrace <command>` in the download. To use the MCP server from the download, point your MCP client at
+`adatrace-mcp` in that folder, with the arguments `--project <that folder>/data/tokeneer`.
+
+### Build from source
+
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (10.0.403 or a later 10.0.4xx;
 `global.json` pins it) and git. Nothing else: no database server, no API key, no AI client, no Ada compiler.
 It runs as command-line tools on Windows (x64), Linux and macOS; CI checks all three on every commit.
