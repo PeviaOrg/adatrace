@@ -1,0 +1,95 @@
+# Builds the judge downloads: AdaTrace's command-line tool (adatrace) and MCP server (adatrace-mcp), self-contained
+# (no .NET SDK or runtime needed), with the committed Tokeneer store and the search model, for Windows, Linux and
+# macOS. Each build runs the demo before it is packaged. A version tag (v1.0.0) publishes a GitHub release; a manual
+# run only attaches the archives to the run.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.rid }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, rid: win-x64 }
+          - { os: ubuntu-24.04, rid: linux-x64 }
+          - { os: macos-15, rid: osx-arm64 }
+    defaults:
+      run:
+        shell: bash
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      # The lock files record no runtime identifiers, so a publish for one can't restore in locked mode. Versions
+      # stay pinned by Directory.Packages.props; ci.yml keeps checking the locked restore.
+      - name: Publish adatrace and adatrace-mcp
+        run: |
+          for project in src/AdaTrace.Cli src/AdaTrace.Mcp; do
+            dotnet publish "$project" -c Release -r ${{ matrix.rid }} --self-contained \
+              -p:RestoreLockedMode=false -o out/adatrace
+          done
+          mkdir -p out/adatrace/data
+          cp -r data/tokeneer out/adatrace/data/
+          cp README.md LICENSE NOTICE out/adatrace/
+
+      - name: Run the demo from the package
+        working-directory: out/adatrace
+        run: ./adatrace demo | tail -3
+
+      - name: Package
+        run: |
+          mkdir dist
+          cd out
+          if [[ "${{ matrix.rid }}" == win-* ]]; then
+            7z a -tzip -bso0 ../dist/adatrace-${{ matrix.rid }}.zip adatrace
+          else
+            tar -czf ../dist/adatrace-${{ matrix.rid }}.tar.gz adatrace
+          fi
+          ls -l ../dist
+
+      - name: Attach to the run
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: adatrace-${{ matrix.rid }}
+          path: dist/
+
+  release:
+    name: GitHub release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Collect the archives
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "AdaTrace $GITHUB_REF_NAME" --notes-file .github/release-notes.md
